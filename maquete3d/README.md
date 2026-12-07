@@ -12,7 +12,7 @@ Módulos internos com documento próprio: [Editor de Objetos 3D](../docs/Editor_
 |---|---|---|
 | Plantas do CAD 2D; DWG, DXF e IFC; sólidos STL/3MF (inclusive do MultiCAD); OBJ, GLB/glTF | Edificação 3D com pavimentos, objetos, texturas e âncoras | Criador de Cenas, Elétrica 3D |
 
-**Fora do escopo:** renderização ultrarrealista e animações avançadas (Criador de Cenas) e o projeto elétrico (Elétrica 3D). A Maquete oferece apenas visualização de trabalho com iluminação básica.
+**Novo escopo (M7, em especificação):** renderização arquitetônica estática fotorrealista integrada; [especificação](../docs/Renderizacao_Maquete3D.md). Animações avançadas permanecem no Criador de Cenas e o projeto elétrico na Elétrica 3D.
 
 ## Funcionalidades
 
