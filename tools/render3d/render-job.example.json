@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "geometry": "maquete.glb",
+    "revision": "demo-1"
+  },
+  "units": "m",
+  "axes": "Z-up",
+  "camera": {
+    "eye": [
+      11,
+      -13,
+      7
+    ],
+    "target": [
+      3,
+      2,
+      2
+    ],
+    "fov_deg": 50,
+    "projection": "perspective",
+    "ortho_scale": 12
+  },
+  "environment": {
+    "preset": "day",
+    "sun_elevation_deg": 45,
+    "sun_azimuth_deg": 135
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "width": 1280,
+    "height": 720,
+    "samples": 32,
+    "denoise": true,
+    "transparent": false,
+    "jpeg_quality": 92,
+    "formats": [
+      "PNG",
+      "JPEG",
+      "TIFF",
+      "OPEN_EXR",
+      "GLB",
+      "GLTF",
+      "OBJ",
+      "BLEND",
+      "ZIP"
+    ]
+  }
+}

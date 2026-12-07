@@ -19,7 +19,7 @@ Plataforma de aplicações independentes em Lazarus/Free Pascal para projetos de
 |---|---|---|---|---|
 | 1 | Planejador | [Planejador.md](Planejador.md) | P1–P4 | Tarefas em grafo, cronograma, tarefas executadas nos outros aplicativos e vínculo de texturas aos objetos |
 | 2 | CAD Arquitetônico 2D | [CAD_Arquitetonico_2D.md](CAD_Arquitetonico_2D.md) | A1–A5 | Plantas baixas com objetos inteligentes, cotas, camadas, pranchas e normas ABNT |
-| 3 | Maquete 3D | [Maquete_3D.md](Maquete_3D.md) | M1–M6 | Reconstrução da edificação por pavimentos a partir das plantas |
+| 3 | Maquete 3D | [Maquete_3D.md](Maquete_3D.md) | M1–M7 | Reconstrução da edificação e renderização estática profissional ([M7](Renderizacao_Maquete3D.md)) |
 | 4 | Criador de Cenas Realistas | [Criador_Cenas.md](Criador_Cenas.md) | C1–C6 | Câmeras, iluminação, animação, natureza, pessoas e renderização final |
 | 5 | Elétrica 3D | [Eletrica_3D.md](Eletrica_3D.md) | E1–E6 | Instalações elétricas sobre a maquete, circuitos, quantitativos e coordenação |
 | 6 | SimuEletrica | [SimuEletrica.md](SimuEletrica.md) | S1–S5 | Simulação elétrica, falhas, proteções e mapa térmico dos cabos |
