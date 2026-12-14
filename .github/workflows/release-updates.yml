@@ -15,6 +15,9 @@ on:
       - 'simutubulacoes/**'
       - 'updater/**'
       - 'installer/**'
+      - 'third_party/**'
+      - 'tools/release_manifest.py'
+      - 'libraries/**'
       - '.github/workflows/release-updates.yml'
   workflow_dispatch:
 
@@ -27,6 +30,7 @@ concurrency:
 
 jobs:
   metadata:
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -106,7 +110,7 @@ jobs:
           if-no-files-found: error
 
   publicar:
-    if: ${{ always() && needs.metadata.result == 'success' && needs.linux.result == 'success' }}
+    if: ${{ always() && needs.metadata.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && github.ref == 'refs/heads/main' }}
     needs: [metadata, linux, windows]
     runs-on: ubuntu-24.04
     steps:
@@ -115,7 +119,6 @@ jobs:
           name: pacote-linux
           path: release-assets
       - uses: actions/download-artifact@v4
-        if: ${{ needs.windows.result == 'success' }}
         with:
           name: pacote-windows
           path: release-assets
@@ -129,9 +132,11 @@ jobs:
           shopt -s nullglob
           assets=(engenhariaarquitetura-linux-x86_64.tar.gz)
           windows=(setup_engenhariaarquitetura_*.exe)
-          if (( ${#windows[@]} > 0 )); then assets+=("${windows[@]}"); fi
+          if (( ${#windows[@]} != 1 )); then echo "Expected exactly one Windows installer" >&2; exit 1; fi
+          assets+=("${windows[@]}")
+          sha256sum -c engenhariaarquitetura-linux-x86_64.tar.gz.sha256
           sha256sum "${assets[@]}" > SHA256SUMS
           tag="v${{ needs.metadata.outputs.version }}"
           gh release create "$tag" *.tar.gz *.sha256 SHA256SUMS "${windows[@]}" \
             --target "${GITHUB_SHA}" --title "EngenhariaArquitetura $tag" --latest \
-            --notes "Compilacao automatica da branch main. Somente pacotes presentes nesta release sao atualizaveis. Conferir testes antes de usar em producao."
+            --notes "Compilacao automatica da branch main. Pacotes Windows e Linux obrigatorios. Conferir testes antes de usar em producao."
