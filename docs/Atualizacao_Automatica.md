@@ -4,9 +4,9 @@
 
 A Central de Aplicativos verifica automaticamente, cerca de 4 segundos após abrir, se existe uma **release estável** mais recente no GitHub. Também oferece o comando **Verificar atualizações**.
 
-As atualizações são feitas **a partir de pacotes binários de GitHub Releases**, e não baixando código-fonte de uma branch para sobrescrever executáveis. Um commit em `main` dispara o workflow `.github/workflows/release-updates.yml`, que tenta compilar o Linux e o Windows e publicar a release `v0.02.<numero-do-workflow>`.
+As atualizações são feitas **a partir de pacotes binários de GitHub Releases**, e não baixando código-fonte de uma branch para sobrescrever executáveis. Um commit em `main` que altera os caminhos monitorados dispara o workflow `.github/workflows/release-updates.yml`, que tenta compilar o Linux e o Windows e publicar a release `v<AppVersion>.<numero-do-workflow>` (base em `installer/VERSION.ini`).
 
-O pacote somente é instalado se existir na release e se seu SHA-256 corresponder ao checksum publicado. Se a compilação ou o empacotamento de uma plataforma falhar, **não** haverá atualização dessa plataforma. Conferir as execuções do Actions antes de anunciar uma versão publicada.
+O pacote somente é instalado se existir na release e se seu SHA-256 corresponder ao checksum publicado. Se a compilação ou o empacotamento de qualquer plataforma falhar, **nenhuma nova release será publicada** pelo workflow atualizado. Conferir as execuções do Actions antes de anunciar uma versão publicada.
 
 ## Windows
 
@@ -38,7 +38,7 @@ O instalador Linux não modifica uma instalação gerenciada por `apt`, `dpkg` o
 
 1. HTTPS e comparação SHA-256 protegem contra downloads corrompidos; checksum publicado pelo mesmo canal **não substitui assinatura digital independente**. Para produção Windows, recomenda-se assinatura Authenticode dos instaladores.
 2. Não são baixadas alterações diretamente da branch `fila`. Somente releases produzidas após build e validação são elegíveis.
-3. O workflow Linux executa os testes do atualizador e compila Launcher, Planejador e CAD 2D. O job Windows gera o instalador completo e valida a sintaxe do PowerShell, se as ferramentas estiverem disponíveis.
+3. O workflow Linux executa os testes do atualizador e compila o launcher e os sete aplicativos. O job Windows gera o instalador completo e valida a sintaxe do PowerShell, se as ferramentas estiverem disponíveis.
 4. O updater não atualiza dados de projeto, bancos de dados ou configurações privadas.
 5. Projetos não devem ser encerrados à força: atualizações Windows são instaladas somente após o fechamento dos processos conhecidos.
 6. O comportamento de atualização e de reinicialização em equipamentos Windows/Linux reais ainda precisa de homologação final.
@@ -47,6 +47,13 @@ Comando local para testar a implementação Linux: `python3 -m unittest discover
 
 ## Permissões de publicação no GitHub Actions
 
-Durante os primeiros testes, o GitHub retornou **HTTP 403 — Resource not accessible by integration** na criação de releases. Depois de sincronizar o workflow com a branch padrão do repositório, a release **v0.02.4** foi publicada com o pacote Linux. A publicação depende das permissões reais do token e do resultado de compilação de cada plataforma; a ausência de um instalador Windows numa release significa que o Windows **ainda não pode ser atualizado por aquela release**.
+Durante os primeiros testes, o GitHub retornou **HTTP 403 — Resource not accessible by integration** na criação de releases. Depois de sincronizar o workflow com a branch padrão do repositório, a release **v0.02.4** foi publicada com o pacote Linux. Esse lançamento histórico foi parcial; o workflow atualizado exige ambos os pacotes. A publicação depende das permissões reais do token.
 
 Se o erro HTTP 403 reaparecer, acesse **Settings → Actions → General → Workflow permissions**, selecione **Read and write permissions** e salve. Como alternativa, use um token limitado a este repositório com permissão **Contents: Read and write** no secret **EA_RELEASE_TOKEN**, em **Settings → Secrets and variables → Actions**. Nunca grave tokens em código ou logs. Em seguida, execute novamente o workflow de publicação. A integração atual não tem acesso de administração para mudar essa configuração diretamente.
+
+## Fluxo de branches e validação
+
+- Desenvolver em `fila`; o Apps CI executa no push relevante e em pull requests para `main`, incluindo alterações nas dependências compartilhadas, instaladores e atualizador.
+- Conferir o resultado do CI no commit candidato e revisar o diff antes de integrar por merge preservando histórico. Não usar force push.
+- Publicar somente a partir de `main`, inclusive em execução manual. Os jobs Windows e Linux devem concluir com sucesso, e o job de publicação verifica o checksum Linux e exige exatamente um instalador Windows.
+- O CI de `fila` ainda não equivale à homologação do instalador Windows; a publicação exige o build Windows separado. Conferir os artefatos, checksums, instalação e atualização em máquinas reais antes de anunciar homologação.
