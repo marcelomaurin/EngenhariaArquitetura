@@ -12,7 +12,15 @@ on:
       - 'eletrica3d/**'
       - 'simueletrica/**'
       - 'simutubulacoes/**'
+      - 'third_party/**'
+      - 'libraries/**'
+      - 'updater/**'
+      - 'installer/**'
+      - 'tools/release_manifest.py'
+      - '.github/workflows/release-updates.yml'
       - '.github/workflows/apps-ci.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   build-linux:
@@ -23,6 +31,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lazarus libgtk2.0-dev pkg-config xvfb xauth
+      - name: Testar atualizador Linux
+        run: python3 -m unittest discover -s updater/tests -v
       - name: Compilar aplicativos da plataforma
         run: |
           set -euo pipefail
