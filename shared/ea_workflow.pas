@@ -51,6 +51,11 @@ function BCryptCloseAlgorithmProvider(H: Pointer; Flags: LongWord): LongInt; std
 function BCryptGenRandom(H: Pointer; Buffer: Pointer; Size, Flags: LongWord): LongInt; stdcall; external 'bcrypt.dll';
 function BCryptDeriveKeyPBKDF2(H: Pointer; Password: Pointer; PasswordSize: LongWord; Salt: Pointer; SaltSize: LongWord; Iterations: QWord; Output: Pointer; OutputSize, Flags: LongWord): LongInt; stdcall; external 'bcrypt.dll';
 {$ENDIF}
+{$IFDEF LINUX}
+function RAND_bytes(Buffer: Pointer; Size: LongInt): LongInt; cdecl; external 'libcrypto.so.3';
+function EVP_sha256: Pointer; cdecl; external 'libcrypto.so.3';
+function PKCS5_PBKDF2_HMAC(Password: Pointer; PasswordSize: LongInt; Salt: Pointer; SaltSize, Iterations: LongInt; Digest: Pointer; OutputSize: LongInt; Output: Pointer): LongInt; cdecl; external 'libcrypto.so.3';
+{$ENDIF}
 function Hex(const S: RawByteString): string;
 var I: Integer;
 begin Result := ''; for I:=1 to Length(S) do Result += LowerCase(IntToHex(Ord(S[I]),2)); end;
@@ -60,7 +65,9 @@ begin
   SetLength(B,32);
   {$IFDEF WINDOWS}
   if BCryptGenRandom(nil,@B[1],Length(B),2)<>0 then raise EWorkflow.Create('Falha no gerador de segurança do Windows');
-  {$ELSE}raise EWorkflow.Create('Autenticação deste pacote requer Windows');{$ENDIF}
+  {$ELSE}{$IFDEF LINUX}
+  if RAND_bytes(@B[1],Length(B))<>1 then raise EWorkflow.Create('Falha no gerador de segurança do OpenSSL');
+  {$ELSE}raise EWorkflow.Create('Plataforma de autenticação não suportada');{$ENDIF}{$ENDIF}
   Result:=Hex(B);
 end;
 function PasswordHash(const Password, Salt: string): string;
@@ -73,7 +80,10 @@ begin
     if BCryptDeriveKeyPBKDF2(H,Pointer(P),Length(P),Pointer(S),Length(S),600000,@B[1],32,0)<>0 then
       raise EWorkflow.Create('Falha ao proteger a senha');
   finally BCryptCloseAlgorithmProvider(H,0); end;
-  {$ELSE}raise EWorkflow.Create('Autenticação deste pacote requer Windows');{$ENDIF}
+  {$ELSE}{$IFDEF LINUX}
+  if PKCS5_PBKDF2_HMAC(Pointer(P),Length(P),Pointer(S),Length(S),600000,EVP_sha256,32,@B[1])<>1 then
+    raise EWorkflow.Create('Falha ao proteger a senha com OpenSSL');
+  {$ELSE}raise EWorkflow.Create('Plataforma de autenticação não suportada');{$ENDIF}{$ENDIF}
   Result:=Hex(B);
 end;
 function EqualSecret(const A,B: string): Boolean;
