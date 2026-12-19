@@ -13,7 +13,7 @@
 
 ## 1. Descrição
 
-Aplicativo para importar uma planta ou um conjunto de plantas baixas, reconhecer e associar pavimentos, reconstruir o volume 3D de uma edificação, **criar, editar e posicionar objetos tridimensionais em um editor 3D integrado**, organizar bibliotecas de componentes e visualizar o resultado em 3D com materiais e iluminação básica de trabalho. A renderização ultrarrealista e os movimentos avançados ficam no aplicativo independente Criador de Cenas. Recebe também modelos BIM e malhas 3D importadas. O Editor de Objetos 3D importa STL/3MF e outros formatos de mercado independentemente do aplicativo de origem. O Gerador de Texturas (Skins), integrado ao próprio projeto 3D, cria, importa, aplica e reutiliza materiais de aparência PBR em objetos e superfícies arquitetônicas.
+Aplicativo para importar uma planta ou um conjunto de plantas baixas, reconhecer e associar pavimentos, reconstruir o volume 3D de uma edificação, **criar, editar e posicionar objetos tridimensionais em um editor 3D integrado**, organizar bibliotecas de componentes e visualizar o resultado em 3D com materiais e iluminação básica de trabalho. A renderização estática fotorrealista integra o Maquete3D (etapa M7); animações e movimentos avançados permanecem no Criador de Cenas. Ambos compartilham o motor de renderização. Recebe também modelos BIM e malhas 3D importadas. O Editor de Objetos 3D importa STL/3MF e outros formatos de mercado independentemente do aplicativo de origem. O Gerador de Texturas (Skins), integrado ao próprio projeto 3D, cria, importa, aplica e reutiliza materiais de aparência PBR em objetos e superfícies arquitetônicas.
 
 **Componentes técnicos:** gerador de malhas/volumes a partir das plantas, viewport de montagem, câmera de trabalho, materiais, iluminação de prévia e exportadores de modelo. Incluir **Editor de Objetos 3D**, importação genérica STL/3MF/GLB/OBJ, **Gerador e Editor de Texturas (Skins) próprio e offline**, biblioteca de objetos e materiais, UV/projeção de texturas, edição PBR/procedural, gizmos de transformação e instanciamento com âncoras por pavimento/superfície.
 
@@ -63,6 +63,7 @@ Aplicativo para importar uma planta ou um conjunto de plantas baixas, reconhecer
 | M3 — Objetos e texturas | Integração dos módulos Editor de Objetos e Gerador de Texturas; instâncias ancoradas | RF3D-015 e módulos | Mesa da biblioteca inserida em dois pavimentos com texturas diferentes |
 | M4 — Revisões | Comparar versões das plantas e atualizar só o que mudou, preservando ajustes e instâncias | RF3D-017 | Critérios 2 e 4 |
 | M5 — BIM e exportação | IFC com hierarquia de pavimentos; exportação GLB, OBJ e IFC | RF3D-014, RF3D-018 | Critério 4 do Motor de Importação (IFC com dois pavimentos) |
+| M7 — Renderização arquitetônica | Imagem estática, PBR, EEVEE/Cycles, exportações | RFR-001 a RFR-015 | [Especificação e aceite](Renderizacao_Maquete3D.md) |
 | M6 — Avançado | SKP e RVT por conversão, plantas digitalizadas, telhados complexos, conflitos entre disciplinas | RF3D-019 a RF3D-022 | Definido ao iniciar a etapa |
 
 **Dependências:** M1 exige o modelo arquitetônico do [Núcleo Comum](Nucleo_Comum.md) e o CAD 2D na etapa A2; M3 exige as etapas O1–O3 e T1–T2 dos módulos.

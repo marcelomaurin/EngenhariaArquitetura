@@ -95,4 +95,4 @@ O Criador de Cenas abre uma **maquete 3D preparada**, com todos os objetos, mate
 | C5 — Integrações | Revisões da maquete sem perder cenas; estados de iluminação do Elétrica 3D | RFC-016, RFC-017 | Critérios 5 e 6 |
 | C6 — Futuro | Panoramas 360°, estereoscopia e realidade virtual | RFC-020 | — |
 
-**Decisão necessária:** motor de renderização antes de C2. **Dependências:** C1 exige a Maquete 3D na etapa M3 e a visualização 3D do [Núcleo Comum](Nucleo_Comum.md).
+**Decisão de referência para C2/M7:** Blender 4.5 LTS EEVEE/Cycles em processo separado, adaptador comum; ver [Renderização Maquete3D](Renderizacao_Maquete3D.md). **Dependências:** C1 exige a Maquete 3D na etapa M3 e a visualização 3D do [Núcleo Comum](Nucleo_Comum.md).

@@ -64,7 +64,7 @@ Itens futuros (Editor O7, Texturas T6 e requisitos marcados como "Futuro") ficam
 | Convenção de eixos do STL/3MF do MultiCAD | Fase 6 | Confirmar no código do exportador |
 | Versionamento das texturas vinculadas | Fase 6 | Acompanhar automaticamente; manter versão até atualização explícita |
 | Texturas em superfícies pelo Planejador | Fase 7 | Só objetos; objetos e superfícies |
-| Motor de renderização final | Fase 8 | LuxCoreRender; Cycles como processo separado |
+| Motor de renderização final | M7 / Fase 8 | Blender 4.5 LTS EEVEE/Cycles como processo separado; ver Renderizacao_Maquete3D.md |
 | Integração do OpenDSS e do ngspice | Fase 10 | Processo separado; biblioteca; implementação própria |
 | Escopo inicial do SimuTubulações (predial ou também industrial) | Fase 11 | Predial (recomendado na especificação); predial e industrial |
 | Uso do EPANET, SWMM e OpenModelica (licença, interface e desempenho) | Fase 11 | Processo separado; biblioteca; solucionador próprio |
@@ -133,7 +133,7 @@ Criar e modificar objetos por primitivas, importar **STL/3MF de qualquer origem*
 Gerar texturas procedurais offline, importar fotos, torná-las contínuas, gerar/editar mapas PBR, pré-visualizar em superfícies e modelos, salvar skins em biblioteca própria, aplicar a objetos ou superfícies e exportar pacotes/autores. Homologar instalação sem MultiCNC/MultiCAD.
 
 #### Entrega E — BIM e visualização de montagem
-Importação IFC, objetos semânticos e hierarquia de pavimentos; materiais, câmera de trabalho e iluminação básica de prévia. Importar malhas 3D de referência. **Renderização ultrarrealista pertence ao Criador de Cenas independente.**
+Importação IFC, objetos semânticos e hierarquia de pavimentos; materiais, câmera de trabalho e iluminação básica de prévia. Importar malhas 3D de referência. **Renderização estática profissional integra Maquete3D M7, compartilhando motor com o Criador de Cenas; animação e vídeo permanecem no Criador de Cenas.**
 
 #### Entrega F — Interoperabilidade avançada e modelagem 3D avançada
 Adaptadores SKP/RVT, atualização incremental, geração assistida de skins por IA, interpretações assistidas de plantas digitalizadas, exportação BIM, edição avançada de malhas, objetos paramétricos de biblioteca e validações avançadas.

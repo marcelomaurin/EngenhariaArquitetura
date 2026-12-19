@@ -1,0 +1,704 @@
+{
+  "schema_version": "1.4",
+  "package_type": "projeto_planejador",
+  "created_by": {
+    "application": "Planejador",
+    "version": "0.10.0"
+  },
+  "units": "mm",
+  "projeto": {
+    "nome": "Maquete3D — M7 Renderização arquitetônica",
+    "objetivo": "Implementação do módulo de renderização estática profissional. Início ilustrativo, estimativas sem compromisso, responsáveis não atribuídos. M7-12 opcional após homologação.",
+    "inicio": "2026-12-07",
+    "calendario": {
+      "name": "Padrão",
+      "week": [
+        [],
+        [
+          [
+            480,
+            720
+          ],
+          [
+            780,
+            1020
+          ]
+        ],
+        [
+          [
+            480,
+            720
+          ],
+          [
+            780,
+            1020
+          ]
+        ],
+        [
+          [
+            480,
+            720
+          ],
+          [
+            780,
+            1020
+          ]
+        ],
+        [
+          [
+            480,
+            720
+          ],
+          [
+            780,
+            1020
+          ]
+        ],
+        [
+          [
+            480,
+            720
+          ],
+          [
+            780,
+            1020
+          ]
+        ],
+        []
+      ],
+      "exceptions": [
+        {
+          "date": "2025-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2025-04-18",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2025-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2025-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2025-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2025-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2025-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2025-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2025-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2025-12-25",
+          "name": "Natal",
+          "intervals": []
+        },
+        {
+          "date": "2026-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2026-04-03",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2026-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2026-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2026-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2026-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2026-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2026-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2026-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Natal",
+          "intervals": []
+        },
+        {
+          "date": "2027-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2027-03-26",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2027-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2027-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2027-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2027-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2027-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2027-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2027-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2027-12-25",
+          "name": "Natal",
+          "intervals": []
+        },
+        {
+          "date": "2028-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2028-04-14",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2028-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2028-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2028-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2028-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2028-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2028-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2028-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2028-12-25",
+          "name": "Natal",
+          "intervals": []
+        },
+        {
+          "date": "2029-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2029-03-30",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2029-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2029-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2029-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2029-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2029-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2029-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2029-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2029-12-25",
+          "name": "Natal",
+          "intervals": []
+        },
+        {
+          "date": "2030-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2030-04-19",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2030-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2030-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2030-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2030-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2030-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2030-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2030-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2030-12-25",
+          "name": "Natal",
+          "intervals": []
+        },
+        {
+          "date": "2031-01-01",
+          "name": "Confraternizacao Universal",
+          "intervals": []
+        },
+        {
+          "date": "2031-04-11",
+          "name": "Sexta-feira Santa",
+          "intervals": []
+        },
+        {
+          "date": "2031-04-21",
+          "name": "Tiradentes",
+          "intervals": []
+        },
+        {
+          "date": "2031-05-01",
+          "name": "Dia do Trabalho",
+          "intervals": []
+        },
+        {
+          "date": "2031-09-07",
+          "name": "Independencia do Brasil",
+          "intervals": []
+        },
+        {
+          "date": "2031-10-12",
+          "name": "Nossa Senhora Aparecida",
+          "intervals": []
+        },
+        {
+          "date": "2031-11-02",
+          "name": "Finados",
+          "intervals": []
+        },
+        {
+          "date": "2031-11-15",
+          "name": "Proclamacao da Republica",
+          "intervals": []
+        },
+        {
+          "date": "2031-11-20",
+          "name": "Dia Nacional de Zumbi e da Consciencia Negra",
+          "intervals": []
+        },
+        {
+          "date": "2031-12-25",
+          "name": "Natal",
+          "intervals": []
+        }
+      ]
+    }
+  },
+  "tarefas": [
+    {
+      "task_id": "M7-01",
+      "nome": "Contratos e validação do job",
+      "aplicativo": "",
+      "duracao_min": 960,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-003, 011, 012. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/5. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": []
+    },
+    {
+      "task_id": "M7-02",
+      "nome": "Malha composta e exportador GLB/glTF multimat",
+      "aplicativo": "",
+      "duracao_min": 2400,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-003, 004, 009. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/6. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-01",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-03",
+      "nome": "Materiais PBR e biblioteca de skins",
+      "aplicativo": "",
+      "duracao_min": 1920,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-004. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/7. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-02",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-04",
+      "nome": "Câmera e enquadramento",
+      "aplicativo": "",
+      "duracao_min": 1440,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-002. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/8. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-01",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-05",
+      "nome": "Motor compartilhado e execução assíncrona",
+      "aplicativo": "",
+      "duracao_min": 2400,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-005, 010, 011, 012, 013. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/9. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-01",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-06",
+      "nome": "Iluminação e ambiente arquitetônico",
+      "aplicativo": "",
+      "duracao_min": 1920,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-007, 008. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/10. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-03",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-04",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-05",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-07",
+      "nome": "Exportação de imagens e controle de qualidade",
+      "aplicativo": "",
+      "duracao_min": 1440,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-006, 009. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/11. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-05",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-06",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-08",
+      "nome": "Exportação de cena e pacote de intercâmbio",
+      "aplicativo": "",
+      "duracao_min": 1920,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-009, 011, 012. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/12. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-02",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-03",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-05",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-09",
+      "nome": "Interface Renderização do Maquete3D",
+      "aplicativo": "",
+      "duracao_min": 2400,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-001, 002, 006, 010, 013. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/13. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-04",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-05",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-07",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-08",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-10",
+      "nome": "Integração com Criador de Cenas e Planejador",
+      "aplicativo": "",
+      "duracao_min": 1440,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-014, 011. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/14. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-08",
+          "tipo": "TI",
+          "latencia": ""
+        },
+        {
+          "task_id": "M7-09",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-11",
+      "nome": "Testes, instalador e homologação",
+      "aplicativo": "",
+      "duracao_min": 2400,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-001 a 014. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/15. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Obrigatória.",
+      "depende_de": [
+        {
+          "task_id": "M7-10",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    },
+    {
+      "task_id": "M7-12",
+      "nome": "Extensões futuras de visualização",
+      "aplicativo": "",
+      "duracao_min": 1920,
+      "duracao_unidade": "d",
+      "duracao_corrida": false,
+      "marco": false,
+      "situacao": "a_fazer",
+      "progresso": 0,
+      "responsavel": "",
+      "notas": "Requisitos RFR-015. Issue https://github.com/marcelomaurin/EngenhariaArquitetura/issues/16. Tarefa de desenvolvimento do Maquete3D (não despachar como tarefa de modelagem). Opcional, após M7.11.",
+      "depende_de": [
+        {
+          "task_id": "M7-11",
+          "tipo": "TI",
+          "latencia": ""
+        }
+      ]
+    }
+  ]
+}
