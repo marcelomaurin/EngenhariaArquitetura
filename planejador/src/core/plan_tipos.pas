@@ -30,6 +30,7 @@ type
     Situacao: string;
     SaidaArquivo: string;
     SaidaHash: string;
+    ReturnHash: string;
     Mensagem: string;
   end;
   TPLRetornoRegistros = array of TPLRetornoRegistro;
