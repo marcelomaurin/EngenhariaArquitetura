@@ -5,14 +5,16 @@ unit simutubulacoes_main;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
+  Classes, SysUtils, StrUtils, fpjson, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ComCtrls, Grids, Dialogs, Menus,
-  ea_visual3d, ea_config_ui, ea_workflow, tub_projeto;
+  ea_visual3d, ea_config_ui, ea_workflow, ea_pacote, tub_projeto;
 
 type
   TTubMainForm = class(TForm)
   private
     FTub: TTUBProject;
+    FTaskId, FExecutionId: string;
+    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FGrid, FNodeGrid: TStringGrid;
     FDomainList: TListBox;
@@ -60,8 +62,71 @@ begin
   FViewport.FitToMesh;
 
   TaskPkg := WFArg('--task-pkg');
-  if (TaskPkg <> '') and FileExists(TaskPkg) then
-    FStatusLabel.Caption := 'Tarefa recebida do Planejador: ' + ExtractFileName(TaskPkg);
+  if TaskPkg <> '' then
+    try ReceiveTask(TaskPkg);
+    except on E: Exception do ShowMessage('Tarefa rejeitada: ' + E.Message); end;
+end;
+
+procedure TTubMainForm.ReceiveTask(const FileName: string);
+var
+  Pkg: TEAPackageManifest;
+  P, Entry: TJSONObject;
+  Inputs: TJSONArray;
+  I: Integer;
+  InputPath, Hash, TubFile, MaqueteFile: string;
+  Temp, Previous: TTUBProject;
+begin
+  TubFile := '';
+  MaqueteFile := '';
+  Pkg := TEAPackageManifest.Create;
+  try
+    Pkg.LoadFromFile(FileName);
+    if Pkg.PackageType <> EA_PKG_TAREFA then
+      raise Exception.Create('Pacote não é uma tarefa');
+    P := Pkg.Payload;
+    if P = nil then raise Exception.Create('Tarefa sem conteúdo');
+    if P.Get('aplicativo', '') <> 'SimuTubulacoes' then
+      raise Exception.Create('Tarefa destinada a outro aplicativo');
+    if Trim(P.Get('task_id', '')) = '' then
+      raise Exception.Create('Tarefa sem identificação');
+    Inputs := P.Get('entradas', TJSONArray(nil));
+    if Inputs <> nil then
+      for I := 0 to Inputs.Count - 1 do
+      begin
+        Entry := Inputs.Objects[I];
+        InputPath := Entry.Get('arquivo', '');
+        Hash := Entry.Get('hash', '');
+        if not FileExists(InputPath) then
+          raise Exception.Create('Insumo não encontrado: ' + InputPath);
+        if (Hash = '') or not SameText(EASHA256File(InputPath), Hash) then
+          raise Exception.Create('Integridade do insumo não confirmada: ' + InputPath);
+        if AnsiEndsText('.stubproj.json', InputPath) then
+        begin
+          if TubFile <> '' then raise Exception.Create('Mais de um projeto de tubulações');
+          TubFile := InputPath;
+        end
+        else if AnsiEndsText('.maquete.pkg.json', InputPath) then
+        begin
+          if MaqueteFile <> '' then raise Exception.Create('Mais de uma maquete de entrada');
+          MaqueteFile := InputPath;
+        end;
+      end;
+    if (TubFile = '') and (MaqueteFile = '') then
+      raise Exception.Create('Tarefa sem projeto de tubulações ou maquete');
+    Temp := TTUBProject.Create;
+    try
+      if TubFile <> '' then Temp.LoadTubProject(TubFile);
+      if MaqueteFile <> '' then Temp.ImportMaquetePackage(MaqueteFile);
+      Previous := FTub;
+      FTub := Temp;
+      Temp := Previous;
+      RefreshUI;
+      FViewport.FitToMesh;
+    finally Temp.Free; end;
+    FTaskId := P.Get('task_id', '');
+    FExecutionId := P.Get('execution_id', '');
+    FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId;
+  finally Pkg.Free; end;
 end;
 
 destructor TTubMainForm.Destroy;
