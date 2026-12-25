@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Types, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
-  ComCtrls, Dialogs, Menus, CheckLst,
+  ComCtrls, Dialogs, Menus, CheckLst, fpjson,
   ea_geometria, ea_pacote, ea_modelo, ea_ancoras, ea_malha3d, ea_visual3d,
   ea_config, ea_config_ui, ea_workflow,
   maq_texturas, maq_objetos, maq_projeto;
@@ -16,6 +16,8 @@ type
   private
     FProj: TMAQProject;
     FCurrentFile: string;
+    FTaskId: string;
+    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FObjViewport: TEAViewport3D;
     FTexPreview: TPaintBox;
@@ -93,8 +95,47 @@ begin
   FViewport.FitToMesh;
 
   TaskPkg := WFArg('--task-pkg');
-  if (TaskPkg <> '') and FileExists(TaskPkg) then
-    FStatusLabel.Caption := 'Tarefa recebida do Planejador: ' + ExtractFileName(TaskPkg);
+  if TaskPkg <> '' then
+    try ReceiveTask(TaskPkg);
+    except on E: Exception do MessageDlg('Tarefa do Planejador', E.Message, mtError, [mbOK], 0); end;
+end;
+
+procedure TMaqMainForm.ReceiveTask(const FileName: string);
+var
+  Pkg: TEAPackageManifest;
+  P, Entry: TJSONObject;
+  Inputs: TJSONArray;
+  I: Integer;
+  InputPath, Hash: string;
+begin
+  Pkg := TEAPackageManifest.Create;
+  try
+    Pkg.LoadFromFile(FileName);
+    if Pkg.PackageType <> EA_PKG_TAREFA then
+      raise Exception.Create('Pacote não é uma tarefa');
+    P := Pkg.Payload;
+    if P = nil then raise Exception.Create('Tarefa sem conteúdo');
+    if P.Get('aplicativo', '') <> 'Maquete3D' then
+      raise Exception.Create('Tarefa destinada a outro aplicativo');
+    if Trim(P.Get('task_id', '')) = '' then
+      raise Exception.Create('Tarefa sem identificação');
+    Inputs := P.Get('entradas', TJSONArray(nil));
+    if Inputs <> nil then
+      for I := 0 to Inputs.Count - 1 do
+      begin
+        Entry := Inputs.Objects[I];
+        InputPath := Entry.Get('arquivo', '');
+        Hash := Entry.Get('hash', '');
+        if not FileExists(InputPath) then
+          raise Exception.Create('Insumo não encontrado: ' + InputPath);
+        if (Hash = '') or not SameText(EASHA256File(InputPath), Hash) then
+          raise Exception.Create('Integridade do insumo não confirmada: ' + InputPath);
+      end;
+    FTaskId := P.Get('task_id', '');
+    FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId + ' — ' + P.Get('nome', '');
+  finally
+    Pkg.Free;
+  end;
 end;
 
 destructor TMaqMainForm.Destroy;
