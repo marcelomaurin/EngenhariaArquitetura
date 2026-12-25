@@ -49,6 +49,9 @@ type
     procedure AoDespacharPacoteP2(Sender: TObject);
     procedure AoReceberRetornoP2(Sender: TObject);
     procedure AoVerificarRetornosP2(Sender: TObject);
+    procedure AoAlternarMonitorRetornos(Sender: TObject);
+    procedure AoMonitorRetornos(Sender: TObject);
+    FMonitorRetornos: TTimer;
     procedure LoadResponsaveis;
     procedure ResolveExecutors;
     procedure ApplyExecutor(T: TPLTarefa; const Display: string);
@@ -372,6 +375,7 @@ begin
   Add(Item, 'Despachar pacote de tarefa (.task.json)...', @AoDespacharPacoteP2);
   Add(Item, 'Receber retorno de tarefa (.return.json)...', @AoReceberRetornoP2);
   Add(Item, 'Verificar retornos disponíveis...', @AoVerificarRetornosP2);
+  Add(Item, 'Ativar/desativar monitor de retornos', @AoAlternarMonitorRetornos);
   Add(Item, 'Vincular Objeto e Textura (P4)...', @AoVincularObjetoP4);
   Item := TMenuItem.Create(M); Item.Caption := '&Exibir'; M.Items.Add(Item);
   Add(Item, '&Ampliar escala', @AoAmpliar, ShortCut(VK_ADD, [ssCtrl]));
@@ -1870,6 +1874,43 @@ begin
       Mensagem('Retorno processado para ' + T.Id);
     except on E: Exception do ShowMessage(E.Message); end;
   finally D.Free; end;
+end;
+
+procedure TPLJanelaPrincipal.AoAlternarMonitorRetornos(Sender: TObject);
+begin
+  if not PlanningAllowed then Exit;
+  if FMonitorRetornos = nil then
+  begin
+    FMonitorRetornos := TTimer.Create(Self);
+    FMonitorRetornos.Enabled := False;
+    FMonitorRetornos.Interval := 15000;
+    FMonitorRetornos.OnTimer := @AoMonitorRetornos;
+  end;
+  FMonitorRetornos.Enabled := not FMonitorRetornos.Enabled;
+  if FMonitorRetornos.Enabled then Mensagem('Monitor de retornos ativo')
+  else Mensagem('Monitor de retornos desativado');
+end;
+
+procedure TPLJanelaPrincipal.AoMonitorRetornos(Sender: TObject);
+var
+  I: Integer;
+  T: TPLTarefa;
+  ReturnPath: string;
+begin
+  if not PlanningAllowed then Exit;
+  if (FArquivo = '') or FAtualizando then Exit;
+  for I := 0 to FDoc.Count - 1 do
+  begin
+    T := FDoc[I];
+    if T.ExecStatus <> 'em_execucao' then Continue;
+    ReturnPath := ChangeFileExt(FArquivo, '') + '.' + T.Id + '.task.return.json';
+    if FileExists(ReturnPath) then
+    begin
+      FMonitorRetornos.Enabled := False;
+      Mensagem('Retorno disponível: ' + T.Nome + '. Use Verificar retornos disponíveis.');
+      Exit;
+    end;
+  end;
 end;
 
 procedure TPLJanelaPrincipal.AoVerificarRetornosP2(Sender: TObject);
