@@ -326,12 +326,31 @@ end;
 
 procedure TCenaMainForm.ExportSequenceClick(Sender: TObject);
 var D: TSelectDirectoryDialog; N: Integer;
+  SequenceDir, FramePath: string;
+  SequenceId: TGUID;
+  SR: TSearchRec;
 begin
   D := TSelectDirectoryDialog.Create(Self);
   try
     if not D.Execute then Exit;
-    N := FCena.RenderSequencePNG(D.FileName, 320, 200, 8, 2.0);
-    ShowMessage(Format('%d quadros PNG exportados em %s', [N, D.FileName]));
+    if CreateGUID(SequenceId) <> 0 then
+      raise Exception.Create('Não foi possível identificar a sequência.');
+    SequenceDir := IncludeTrailingPathDelimiter(D.FileName) + 'sequencia-' + GUIDToString(SequenceId);
+    if not CreateDir(SequenceDir) then
+      raise Exception.Create('Não foi possível criar a pasta da sequência.');
+    N := FCena.RenderSequencePNG(SequenceDir, 320, 200, 8, 2.0);
+    if (FTaskId <> '') and (N > 0) then
+      if FindFirst(IncludeTrailingPathDelimiter(SequenceDir) + '*.png', faAnyFile, SR) = 0 then
+      try
+        repeat
+          if (SR.Attr and faDirectory) = 0 then
+          begin
+            FramePath := ExpandFileName(IncludeTrailingPathDelimiter(SequenceDir) + SR.Name);
+            if FRenderedFiles.IndexOf(FramePath) < 0 then FRenderedFiles.Add(FramePath);
+          end;
+        until FindNext(SR) <> 0;
+      finally FindClose(SR); end;
+    ShowMessage(Format('%d quadros PNG exportados em %s', [N, SequenceDir]));
   finally D.Free; end;
 end;
 
