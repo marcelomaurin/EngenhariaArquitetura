@@ -15,6 +15,7 @@ type
   private
     FCena: TCenaProject;
     FTaskId, FExecutionId, FCurrentFile: string;
+    FRenderedFiles: TStringList;
     procedure ReturnTaskClick(Sender: TObject);
     procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
@@ -59,6 +60,7 @@ var
 begin
   inherited CreateNew(AOwner, 1);
   FCena := TCenaProject.Create;
+  FRenderedFiles := TStringList.Create;
   FRenderW := 320;
   FRenderH := 200;
   Caption := 'Criador de Cenas Realistas — EngenhariaArquitetura';
@@ -142,6 +144,8 @@ begin
         RefreshLists;
       finally Temp.Free; end;
     end;
+    FRenderedFiles.Clear;
+    FCurrentFile := '';
     FTaskId := P.Get('task_id', '');
     FExecutionId := P.Get('execution_id', '');
     FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId;
@@ -150,6 +154,7 @@ end;
 
 destructor TCenaMainForm.Destroy;
 begin
+  FRenderedFiles.Free;
   FCena.Free;
   inherited Destroy;
 end;
@@ -312,6 +317,9 @@ begin
     if not D.Execute then Exit;
     FCena.HourOfDay := StrToFloatDef(FHourEdit.Text, 14.5);
     FCena.RenderToPNG(D.FileName, 640, 400, Max(0, FCamList.ItemIndex), True);
+    if (FTaskId <> '') and FileExists(D.FileName) then
+      if FRenderedFiles.IndexOf(ExpandFileName(D.FileName)) < 0 then
+        FRenderedFiles.Add(ExpandFileName(D.FileName));
     ShowMessage('Imagem exportada: ' + D.FileName);
   finally D.Free; end;
 end;
@@ -432,7 +440,8 @@ var
   Pkg: TEAPackageManifest;
   P, Output: TJSONObject;
   Outputs: TJSONArray;
-  Hash: string;
+  Hash, RenderPath: string;
+  I: Integer;
 begin
   if FTaskId = '' then begin ShowMessage('Nenhuma tarefa ativa.'); Exit; end;
   if (FCurrentFile = '') or not FileExists(FCurrentFile) then
@@ -469,6 +478,20 @@ begin
       Outputs.Add(Output);
       Output.Add('arquivo', FCurrentFile);
       Output.Add('hash', Hash);
+      for I := 0 to FRenderedFiles.Count - 1 do
+      begin
+        RenderPath := FRenderedFiles[I];
+        if SameFileName(ExpandFileName(D.FileName), RenderPath) then
+          raise Exception.Create('O retorno não pode substituir uma imagem.');
+        if not FileExists(RenderPath) then
+          raise Exception.Create('Imagem exportada não encontrada: ' + RenderPath);
+        Hash := EASHA256File(RenderPath);
+        if Hash = '' then raise Exception.Create('Falha ao verificar imagem: ' + RenderPath);
+        Output := TJSONObject.Create;
+        Outputs.Add(Output);
+        Output.Add('arquivo', RenderPath);
+        Output.Add('hash', Hash);
+      end;
       Pkg.SaveToFile(D.FileName);
       FStatusLabel.Caption := 'Retorno gerado: ' + D.FileName;
     finally Pkg.Free; end;
