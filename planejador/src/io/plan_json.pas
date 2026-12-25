@@ -183,7 +183,8 @@ begin
   Versao := O.Get('schema_version', '');
   if Versao = '' then
     raise Exception.Create('arquivo sem schema_version: não é um projeto do Planejador');
-  if Copy(Versao, 1, 2) <> '1.' then
+  if not ((Versao = '1.0') or (Versao = '1.1') or
+    (Versao = '1.2') or (Versao = '1.3') or (Versao = PL_SCHEMA_VERSION)) then
     raise Exception.CreateFmt('versão de esquema não suportada: %s', [Versao]);
   if O.Get('package_type', '') <> PL_PACKAGE_TYPE then
     raise Exception.Create('o arquivo não é um projeto do Planejador');
