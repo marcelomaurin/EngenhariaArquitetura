@@ -72,9 +72,20 @@ end;
 
 function PLCalcularHashEntradas(Doc: TPLProjeto; T: TPLTarefa; const BaseFile: string): string;
 var
-  I, K: Integer;
+  I, K, H, J: Integer;
+  Pred: TPLTarefa;
+  Data: TJSONData;
+  Outputs: TJSONArray;
+  O: TJSONObject;
   R: TPLRecurso;
   Acc, Resolved: string;
+  procedure AppendOutput(const APath, AHash: string);
+  begin
+    Acc := Acc + Pred.Id + ':' + APath + '=' + AHash + ':';
+    if FileExists(APath) then Acc := Acc + EASHA256File(APath)
+    else Acc := Acc + 'missing';
+    Acc := Acc + ';';
+  end;
 begin
   Acc := '';
   for I := 0 to High(T.Alocacoes) do
@@ -93,6 +104,33 @@ begin
       Acc := Acc + R.ID + '=' + EASHA256File(Resolved) + ';'
     else
       Acc := Acc + R.ID + '=missing;'
+  end;
+  for I := 0 to High(T.Predecessoras) do
+  begin
+    K := Doc.IndiceDe(T.Predecessoras[I].Id);
+    if K < 0 then Continue;
+    Pred := Doc[K];
+    if Pred.Situacao <> plsConcluida then Continue;
+    H := High(Pred.HistoricoRetorno);
+    if H < 0 then Continue;
+    if Pred.HistoricoRetorno[H].Situacao <> 'concluida' then Continue;
+    Acc := Acc + Pred.Id + ':' + Pred.HistoricoRetorno[H].ReturnHash + ';';
+    if Pred.HistoricoRetorno[H].OutputsJSON <> '' then
+    begin
+      Data := GetJSON(Pred.HistoricoRetorno[H].OutputsJSON);
+      try
+        if not (Data is TJSONArray) then
+          raise Exception.Create('Histórico de resultados inválido: ' + Pred.Id);
+        Outputs := TJSONArray(Data);
+        for J := 0 to Outputs.Count - 1 do
+        begin
+          O := Outputs.Objects[J];
+          AppendOutput(O.Get('arquivo', ''), O.Get('hash', ''));
+        end;
+      finally Data.Free; end;
+    end
+    else if Pred.HistoricoRetorno[H].SaidaArquivo <> '' then
+      AppendOutput(Pred.HistoricoRetorno[H].SaidaArquivo, Pred.HistoricoRetorno[H].SaidaHash);
   end;
   Result := EASHA256String(Acc);
 end;
