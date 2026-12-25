@@ -5,15 +5,17 @@ unit criadorcenas_main;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
+  Classes, SysUtils, StrUtils, fpjson, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ComCtrls, Dialogs, Menus,
   ea_geometria, ea_visual3d, ea_config_ui, ea_workflow,
-  cena_projeto;
+  ea_pacote, cena_projeto;
 
 type
   TCenaMainForm = class(TForm)
   private
     FCena: TCenaProject;
+    FTaskId, FExecutionId: string;
+    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FRenderBox: TPaintBox;
     FRenderPixels: array of LongWord;
@@ -74,8 +76,75 @@ begin
   RefreshLists;
 
   TaskPkg := WFArg('--task-pkg');
-  if (TaskPkg <> '') and FileExists(TaskPkg) then
-    FStatusLabel.Caption := 'Tarefa recebida do Planejador: ' + ExtractFileName(TaskPkg);
+  if TaskPkg <> '' then
+    try ReceiveTask(TaskPkg);
+    except on E: Exception do ShowMessage('Tarefa rejeitada: ' + E.Message); end;
+end;
+
+procedure TCenaMainForm.ReceiveTask(const FileName: string);
+var
+  Pkg: TEAPackageManifest;
+  P, Entry: TJSONObject;
+  Inputs: TJSONArray;
+  I: Integer;
+  InputPath, Hash, SceneFile, MaqueteFile: string;
+  Temp, Previous: TCenaProject;
+begin
+  SceneFile := '';
+  MaqueteFile := '';
+  Pkg := TEAPackageManifest.Create;
+  try
+    Pkg.LoadFromFile(FileName);
+    if Pkg.PackageType <> EA_PKG_TAREFA then
+      raise Exception.Create('Pacote não é uma tarefa');
+    P := Pkg.Payload;
+    if P = nil then raise Exception.Create('Tarefa sem conteúdo');
+    if P.Get('aplicativo', '') <> 'CriadorCenas' then
+      raise Exception.Create('Tarefa destinada a outro aplicativo');
+    if Trim(P.Get('task_id', '')) = '' then
+      raise Exception.Create('Tarefa sem identificação');
+    Inputs := P.Get('entradas', TJSONArray(nil));
+    if Inputs <> nil then
+      for I := 0 to Inputs.Count - 1 do
+      begin
+        Entry := Inputs.Objects[I];
+        InputPath := Entry.Get('arquivo', '');
+        Hash := Entry.Get('hash', '');
+        if not FileExists(InputPath) then
+          raise Exception.Create('Insumo não encontrado: ' + InputPath);
+        if (Hash = '') or not SameText(EASHA256File(InputPath), Hash) then
+          raise Exception.Create('Integridade do insumo não confirmada: ' + InputPath);
+        if AnsiEndsText('.cena.json', InputPath) then
+        begin
+          if SceneFile <> '' then raise Exception.Create('Mais de uma cena de entrada');
+          SceneFile := InputPath;
+        end
+        else if AnsiEndsText('.maquete.pkg.json', InputPath) then
+        begin
+          if MaqueteFile <> '' then raise Exception.Create('Mais de uma maquete de entrada');
+          MaqueteFile := InputPath;
+        end;
+      end;
+    if (SceneFile <> '') and (MaqueteFile <> '') then
+      raise Exception.Create('Cena e maquete simultâneas exigem importação manual');
+    if (SceneFile <> '') or (MaqueteFile <> '') then
+    begin
+      Temp := TCenaProject.Create;
+      try
+        if SceneFile <> '' then Temp.LoadSceneFile(SceneFile)
+        else Temp.ImportMaquetePackage(MaqueteFile, True);
+        Previous := FCena;
+        FCena := Temp;
+        Temp := Previous;
+        FViewport.Mesh.Assign(FCena.SceneMesh);
+        FViewport.FitToMesh;
+        RefreshLists;
+      finally Temp.Free; end;
+    end;
+    FTaskId := P.Get('task_id', '');
+    FExecutionId := P.Get('execution_id', '');
+    FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId;
+  finally Pkg.Free; end;
 end;
 
 destructor TCenaMainForm.Destroy;
