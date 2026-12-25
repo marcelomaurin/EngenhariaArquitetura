@@ -1797,6 +1797,11 @@ begin
   end;
   try
     PLGerarPacoteTarefa(FDoc, FCrono, T, FArquivo, TaskPkgPath);
+    if not SalvarEm(FArquivo) then
+    begin
+      ShowMessage('Não foi possível persistir a execução. A tarefa não será iniciada.');
+      Exit;
+    end;
   except
     on E: Exception do begin ShowMessage(E.Message); Exit; end;
   end;
