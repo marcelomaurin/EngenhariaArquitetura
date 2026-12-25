@@ -1922,7 +1922,8 @@ procedure TPLJanelaPrincipal.AoVerificarRetornosP2(Sender: TObject);
 var
   I, Found: Integer;
   T: TPLTarefa;
-  ReturnPath: string;
+  ReturnPath, ArchivePath: string;
+  ArchiveId: TGUID;
 begin
   if not PlanningAllowed then Exit;
   if FArquivo = '' then
@@ -1942,6 +1943,16 @@ begin
     try
       PLProcessarRetornoTarefa(FDoc, T, ReturnPath);
       Inc(Found);
+      if SalvarEm(FArquivo) then
+      begin
+        if CreateGUID(ArchiveId) = 0 then
+        begin
+          ArchivePath := ReturnPath + '.' + GUIDToString(ArchiveId) + '.archived';
+          if not FileExists(ArchivePath) then
+            if not RenameFile(ReturnPath, ArchivePath) then
+              ShowMessage('Retorno salvo no projeto, mas não foi possível arquivar: ' + ReturnPath);
+        end;
+      end;
     except on E: Exception do ShowMessage(T.Id + ': ' + E.Message); end;
   end;
   if Found > 0 then
