@@ -18,6 +18,7 @@ type
     FCurrentFile: string;
     FTaskId: string;
     procedure ReceiveTask(const FileName: string);
+    procedure ReturnTaskClick(Sender: TObject);
     FViewport: TEAViewport3D;
     FObjViewport: TEAViewport3D;
     FTexPreview: TPaintBox;
@@ -166,6 +167,7 @@ begin
   Add(TopMenu, 'Carregar demonstração 2 pavimentos', @LoadDemoClick);
   Add(TopMenu, '&Abrir maquete (.maquete.json)...', @OpenMaqueteClick);
   Add(TopMenu, '&Salvar maquete...', @SaveMaqueteClick);
+  Add(TopMenu, 'Gerar retorno ao Planejador...', @ReturnTaskClick);
   Add(TopMenu, '-', nil);
   Add(TopMenu, '&Importar planta 2D / DXF / DWG / IFC...', @ImportPlanClick);
   Add(TopMenu, '&Exportar pacote Maquete (I-11/I-12/I-18)...', @ExportMaquetePkgClick);
@@ -464,6 +466,62 @@ begin
     FCurrentFile := D.FileName;
     FStatusLabel.Caption := 'Maquete salva: ' + ExtractFileName(D.FileName);
   except on E: Exception do MessageDlg('Maquete 3D', E.Message, mtError, [mbOK], 0);
+  end;
+  D.Free;
+end;
+
+procedure TMaqMainForm.ReturnTaskClick(Sender: TObject);
+var
+  D: TSaveDialog;
+  Pkg: TEAPackageManifest;
+  P, Output: TJSONObject;
+  Outputs: TJSONArray;
+  Artifact: string;
+begin
+  if FTaskId = '' then
+  begin
+    ShowMessage('Nenhuma tarefa validada do Planejador.');
+    Exit;
+  end;
+  if (FCurrentFile = '') or not FileExists(FCurrentFile) then
+  begin
+    ShowMessage('Salve a maquete antes de gerar o retorno.');
+    Exit;
+  end;
+  D := TSaveDialog.Create(Self);
+  try
+    D.Filter := 'Retorno de tarefa (*.return.json)|*.return.json';
+    D.DefaultExt := 'return.json';
+    D.Options := D.Options + [ofOverwritePrompt];
+    D.FileName := 'maquete.return.json';
+    if not D.Execute then begin D.Free; Exit; end;
+    Artifact := ExpandFileName(FCurrentFile);
+    if SameFileName(Artifact, ExpandFileName(D.FileName)) then
+      raise Exception.Create('O retorno não pode sobrescrever a maquete.');
+    if MessageDlg('Retorno', 'Salvar a maquete atual e enviar para revisão?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then begin D.Free; Exit; end;
+    FProj.SaveMaqueteFile(Artifact);
+    Pkg := TEAPackageManifest.Create;
+    try
+      Pkg.PackageType := EA_PKG_RETORNO_TAREFA;
+      Pkg.PackageId := 'return-' + FTaskId;
+      Pkg.CreatedByApp := 'Maquete3D';
+      P := TJSONObject.Create;
+      Pkg.Payload := P;
+      P.Add('task_id', FTaskId);
+      P.Add('situacao', 'em_revisao');
+      P.Add('mensagem', 'Maquete salva e enviada para revisão');
+      Outputs := TJSONArray.Create;
+      P.Add('saidas', Outputs);
+      Output := TJSONObject.Create;
+      Outputs.Add(Output);
+      Output.Add('arquivo', Artifact);
+      Output.Add('hash', EASHA256File(Artifact));
+      Pkg.SaveToFile(D.FileName);
+      FStatusLabel.Caption := 'Retorno gerado: ' + ExtractFileName(D.FileName);
+    finally
+      Pkg.Free;
+    end;
+  except on E: Exception do MessageDlg('Retorno ao Planejador', E.Message, mtError, [mbOK], 0);
   end;
   D.Free;
 end;
