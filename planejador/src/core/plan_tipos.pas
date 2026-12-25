@@ -59,6 +59,7 @@ type
     Progresso: Integer;               // 0..100
     Predecessoras: TAIPredecessorItems;
     ExecStatus: string;               // P2: bloqueada, pronta, em_execucao, em_revisao, concluida, falhou, desatualizada
+    ExecutionId: string;
     EntradasHash: string;             // P2: hash das entradas na última execução
     ObjetoId: string;                 // P4: object_id da Maquete 3D
     Texturas: TPLTexturaVinculos;     // P4: skins vinculadas por objeto ou face
@@ -117,6 +118,7 @@ begin
   Progresso := 0;
   Predecessoras := nil;
   ExecStatus := 'pronta';
+  ExecutionId := '';
   EntradasHash := '';
   ObjetoId := '';
   Texturas := nil;
@@ -140,6 +142,7 @@ begin
   Progresso := Source.Progresso;
   Predecessoras := Copy(Source.Predecessoras);
   ExecStatus := Source.ExecStatus;
+  ExecutionId := Source.ExecutionId;
   EntradasHash := Source.EntradasHash;
   ObjetoId := Source.ObjetoId;
   Texturas := Copy(Source.Texturas);
