@@ -14,7 +14,8 @@ type
   TCenaMainForm = class(TForm)
   private
     FCena: TCenaProject;
-    FTaskId, FExecutionId: string;
+    FTaskId, FExecutionId, FCurrentFile: string;
+    procedure ReturnTaskClick(Sender: TObject);
     procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FRenderBox: TPaintBox;
@@ -168,6 +169,7 @@ begin
   Add(TopMenu, '-', nil);
   Add(TopMenu, 'Abrir Cena (.cena.json)...', @OpenSceneClick);
   Add(TopMenu, 'Salvar Cena...', @SaveSceneClick);
+  Add(TopMenu, 'Gerar retorno ao Planejador...', @ReturnTaskClick);
   TopMenu := TMenuItem.Create(M); TopMenu.Caption := '&Editar'; M.Items.Add(TopMenu);
   Add(TopMenu, 'Desfazer', @UndoClick);
   Add(TopMenu, 'Refazer', @RedoClick);
@@ -419,7 +421,57 @@ begin
     if not D.Execute then Exit;
     FCena.HourOfDay := StrToFloatDef(FHourEdit.Text, 14.5);
     FCena.SaveSceneFile(D.FileName);
+    FCurrentFile := ExpandFileName(D.FileName);
     FStatusLabel.Caption := 'Cena salva: ' + ExtractFileName(D.FileName);
+  finally D.Free; end;
+end;
+
+procedure TCenaMainForm.ReturnTaskClick(Sender: TObject);
+var
+  D: TSaveDialog;
+  Pkg: TEAPackageManifest;
+  P, Output: TJSONObject;
+  Outputs: TJSONArray;
+  Hash: string;
+begin
+  if FTaskId = '' then begin ShowMessage('Nenhuma tarefa ativa.'); Exit; end;
+  if (FCurrentFile = '') or not FileExists(FCurrentFile) then
+  begin ShowMessage('Salve a cena antes de gerar o retorno.'); Exit; end;
+  D := TSaveDialog.Create(Self);
+  try
+    D.Filter := 'Retorno (*.return.json)|*.return.json';
+    D.FileName := WFArg('--return-pkg');
+    if D.FileName = '' then D.FileName := 'cena.return.json';
+    D.Options := D.Options + [ofOverwritePrompt];
+    if not D.Execute then Exit;
+    if SameFileName(ExpandFileName(D.FileName), FCurrentFile) then
+      raise Exception.Create('O retorno não pode substituir a cena.');
+    if MessageDlg('Retorno', 'Salvar a cena atual e enviar para revisão?', mtConfirmation,
+      [mbYes, mbNo], 0) <> mrYes then Exit;
+    FCena.HourOfDay := StrToFloatDef(FHourEdit.Text, 14.5);
+    FCena.SaveSceneFile(FCurrentFile);
+    Hash := EASHA256File(FCurrentFile);
+    if Hash = '' then raise Exception.Create('Falha ao verificar a cena.');
+    Pkg := TEAPackageManifest.Create;
+    try
+      Pkg.PackageType := EA_PKG_RETORNO_TAREFA;
+      Pkg.PackageId := 'return-' + FTaskId;
+      Pkg.CreatedByApp := 'CriadorCenas';
+      P := TJSONObject.Create;
+      Pkg.Payload := P;
+      P.Add('task_id', FTaskId);
+      if FExecutionId <> '' then P.Add('execution_id', FExecutionId);
+      P.Add('situacao', 'em_revisao');
+      P.Add('mensagem', 'Cena disponível para revisão.');
+      Outputs := TJSONArray.Create;
+      P.Add('saidas', Outputs);
+      Output := TJSONObject.Create;
+      Outputs.Add(Output);
+      Output.Add('arquivo', FCurrentFile);
+      Output.Add('hash', Hash);
+      Pkg.SaveToFile(D.FileName);
+      FStatusLabel.Caption := 'Retorno gerado: ' + D.FileName;
+    finally Pkg.Free; end;
   finally D.Free; end;
 end;
 
