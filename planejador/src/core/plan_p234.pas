@@ -227,7 +227,7 @@ var
   Saidas: TJSONArray;
   SObj: TJSONObject;
   I, J: Integer;
-  OutPath, ExpectedHash, ActualHash, Sit: string;
+  OutPath, ExpectedHash, ActualHash, Sit, ReturnHash: string;
   Reg: TPLRetornoRegistro;
   Succs: TStringArray;
 begin
@@ -244,6 +244,11 @@ begin
 
     if (T.ExecutionId <> '') and (Ret.Get('execution_id', '') <> T.ExecutionId) then
       raise Exception.Create('Retorno pertence a outra execução da tarefa');
+    ReturnHash := EASHA256File(ReturnFile);
+    if ReturnHash = '' then raise Exception.Create('Não foi possível verificar o retorno');
+    for I := 0 to High(T.HistoricoRetorno) do
+      if SameText(T.HistoricoRetorno[I].ReturnHash, ReturnHash) then
+        raise Exception.Create('Este pacote de retorno já foi processado');
     Saidas := Ret.Get('saidas', TJSONArray(nil));
     OutPath := '';
     ActualHash := '';
@@ -272,6 +277,7 @@ begin
     Reg.Situacao := Sit;
     Reg.SaidaArquivo := OutPath;
     Reg.SaidaHash := ActualHash;
+    Reg.ReturnHash := ReturnHash;
     Reg.Mensagem := Ret.Get('mensagem', '');
     J := Length(T.HistoricoRetorno);
     SetLength(T.HistoricoRetorno, J + 1);
