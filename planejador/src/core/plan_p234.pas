@@ -251,12 +251,14 @@ begin
         if not FileExists(OutPath) then
           raise Exception.Create('Arquivo de saída do retorno não encontrado: ' + OutPath);
         ActualHash := EASHA256File(OutPath);
-        if (ExpectedHash <> '') and (ActualHash <> ExpectedHash) then
+        if (ExpectedHash = '') or not SameText(ActualHash, ExpectedHash) then
           raise Exception.Create('Falha de integridade SHA-256 na saída do retorno: ' + OutPath);
       end;
     end;
 
     Sit := Ret.Get('situacao', 'em_revisao');
+    if (Sit <> 'em_revisao') and (Sit <> 'concluida') and (Sit <> 'falhou') then
+      raise Exception.Create('Situação de retorno inválida: ' + Sit);
     if (Sit = 'concluida') and (OutPath = '') then
       raise Exception.Create('Conclusão exige ao menos um arquivo de saída válido');
     Reg.DataHora := EANowISO8601;
