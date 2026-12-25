@@ -5,7 +5,7 @@ unit maquete3d_main;
 interface
 
 uses
-  Classes, SysUtils, Types, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
+  Classes, SysUtils, StrUtils, Types, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ComCtrls, Dialogs, Menus, CheckLst, fpjson,
   ea_geometria, ea_pacote, ea_modelo, ea_ancoras, ea_malha3d, ea_visual3d,
   ea_config, ea_config_ui, ea_workflow,
@@ -107,8 +107,10 @@ var
   P, Entry: TJSONObject;
   Inputs: TJSONArray;
   I: Integer;
-  InputPath, Hash: string;
+  InputPath, Hash, NativeFile: string;
+  Temp, Previous: TMAQProject;
 begin
+  NativeFile := '';
   Pkg := TEAPackageManifest.Create;
   try
     Pkg.LoadFromFile(FileName);
@@ -131,7 +133,27 @@ begin
           raise Exception.Create('Insumo não encontrado: ' + InputPath);
         if (Hash = '') or not SameText(EASHA256File(InputPath), Hash) then
           raise Exception.Create('Integridade do insumo não confirmada: ' + InputPath);
+        if AnsiEndsText('.maquete.json', InputPath) then
+        begin
+          if NativeFile <> '' then
+            raise Exception.Create('Mais de uma maquete de entrada: selecione uma no Planejador.');
+          NativeFile := InputPath;
+        end;
       end;
+    if NativeFile <> '' then
+    begin
+      Temp := TMAQProject.Create;
+      try
+        Temp.LoadMaqueteFile(NativeFile);
+        Previous := FProj;
+        FProj := Temp;
+        Temp := Previous;
+        FCurrentFile := ''; // exigir novo arquivo, preservando o insumo original
+        RefreshLists; Rebuild3D; FViewport.FitToMesh;
+      finally
+        Temp.Free;
+      end;
+    end;
     FTaskId := P.Get('task_id', '');
     FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId + ' — ' + P.Get('nome', '');
   finally
