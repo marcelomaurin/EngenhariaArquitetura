@@ -31,6 +31,7 @@ type
     SaidaArquivo: string;
     SaidaHash: string;
     ReturnHash: string;
+    OutputsJSON: string;
     Mensagem: string;
   end;
   TPLRetornoRegistros = array of TPLRetornoRegistro;
