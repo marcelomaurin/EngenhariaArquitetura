@@ -314,7 +314,8 @@ begin
         L := Deps.Objects[J];
         Item.Id := L.Get('task_id', '');
         if not AITryLinkTypeFromCode(L.Get('tipo', 'TI'), Item.LinkType) then
-          Item.LinkType := atlFS;
+          raise Exception.CreateFmt('%s: tipo de vínculo inválido (%s)',
+            [Tar.Id, L.Get('tipo', 'TI')]);
         Item.Lag := AINoLag;
         if L.Get('latencia', '') <> '' then
           if not AITryParseLag(L.Get('latencia', ''), PL_MINUTOS_POR_DIA,
