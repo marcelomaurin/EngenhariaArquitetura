@@ -203,11 +203,11 @@ begin
       Payload.Add('texturas', TexArr);
     end;
 
-    T.EntradasHash := PLCalcularHashEntradas(Doc, T, BaseFile);
-    T.ExecStatus := 'em_execucao';
     Pkg.Payload := Payload;
     Payload := nil;
     Pkg.SaveToFile(OutFile);
+    T.EntradasHash := PLCalcularHashEntradas(Doc, T, BaseFile);
+    T.ExecStatus := 'em_execucao';
     Doc.MarcarModificado;
   finally
     Payload.Free;
@@ -257,6 +257,8 @@ begin
     end;
 
     Sit := Ret.Get('situacao', 'em_revisao');
+    if (Sit = 'concluida') and (OutPath = '') then
+      raise Exception.Create('Conclusão exige ao menos um arquivo de saída válido');
     Reg.DataHora := EANowISO8601;
     Reg.Situacao := Sit;
     Reg.SaidaArquivo := OutPath;
@@ -268,8 +270,6 @@ begin
 
     if Sit = 'concluida' then
     begin
-      if OutPath = '' then
-        raise Exception.Create('Conclusão exige ao menos um arquivo de saída válido');
       T.Situacao := plsConcluida;
       T.Progresso := 100;
       T.ExecStatus := 'concluida';
