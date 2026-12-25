@@ -16,8 +16,6 @@ type
     FCena: TCenaProject;
     FTaskId, FExecutionId, FCurrentFile: string;
     FRenderedFiles: TStringList;
-    procedure ReturnTaskClick(Sender: TObject);
-    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FRenderBox: TPaintBox;
     FRenderPixels: array of LongWord;
@@ -27,6 +25,8 @@ type
     FHourEdit, FNorthEdit: TEdit;
     FAtmCombo: TComboBox;
     FStatusLabel: TLabel;
+    procedure ReceiveTask(const FileName: string);
+    procedure ReturnTaskClick(Sender: TObject);
     procedure BuildMenus;
     procedure BuildUI;
     procedure RefreshLists;
