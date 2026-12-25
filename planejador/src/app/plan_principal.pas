@@ -48,6 +48,7 @@ type
     procedure AoVincularObjetoP4(Sender: TObject);
     procedure AoDespacharPacoteP2(Sender: TObject);
     procedure AoReceberRetornoP2(Sender: TObject);
+    procedure AoVisualizarResultadosP2(Sender: TObject);
     procedure AoVerificarRetornosP2(Sender: TObject);
     procedure AoAlternarMonitorRetornos(Sender: TObject);
     procedure AoMonitorRetornos(Sender: TObject);
@@ -375,6 +376,7 @@ begin
   Add(Item, 'Despachar pacote de tarefa (.task.json)...', @AoDespacharPacoteP2);
   Add(Item, 'Receber retorno de tarefa (.return.json)...', @AoReceberRetornoP2);
   Add(Item, 'Verificar retornos disponíveis...', @AoVerificarRetornosP2);
+  Add(Item, 'Visualizar histórico de resultados...', @AoVisualizarResultadosP2);
   Add(Item, 'Ativar/desativar monitor de retornos', @AoAlternarMonitorRetornos);
   Add(Item, 'Vincular Objeto e Textura (P4)...', @AoVincularObjetoP4);
   Item := TMenuItem.Create(M); Item.Caption := '&Exibir'; M.Items.Add(Item);
@@ -1865,6 +1867,65 @@ begin
       Mensagem('Pacote de tarefa salvo: ' + ExtractFileName(D.FileName));
     except on E: Exception do ShowMessage(E.Message); end;
   finally D.Free; end;
+end;
+
+procedure TPLJanelaPrincipal.AoVisualizarResultadosP2(Sender: TObject);
+var
+  T: TPLTarefa;
+  W: TForm;
+  M: TMemo;
+  I, J: Integer;
+  Data: TJSONData;
+  A: TJSONArray;
+  O: TJSONObject;
+begin
+  T := Selecionada;
+  if T = nil then begin ShowMessage('Selecione uma tarefa.'); Exit; end;
+  W := TForm.CreateNew(Self);
+  try
+    W.Caption := 'Resultados - ' + T.Nome;
+    W.Width := 850;
+    W.Height := 500;
+    W.Position := poScreenCenter;
+    M := TMemo.Create(W);
+    M.Parent := W;
+    M.Align := alClient;
+    M.ReadOnly := True;
+    M.WordWrap := False;
+    M.ScrollBars := ssBoth;
+    if Length(T.HistoricoRetorno) = 0 then M.Lines.Add('Nenhum retorno registrado.');
+    for I := High(T.HistoricoRetorno) downto 0 do
+    begin
+      M.Lines.Add(T.HistoricoRetorno[I].DataHora + ' - ' + T.HistoricoRetorno[I].Situacao);
+      M.Lines.Add(T.HistoricoRetorno[I].Mensagem);
+      if T.HistoricoRetorno[I].OutputsJSON <> '' then
+      begin
+        Data := nil;
+        try
+          Data := GetJSON(T.HistoricoRetorno[I].OutputsJSON);
+          if Data is TJSONArray then
+          begin
+            A := TJSONArray(Data);
+            for J := 0 to A.Count - 1 do
+              if A.Items[J] is TJSONObject then
+              begin
+                O := A.Objects[J];
+                M.Lines.Add(O.Get('arquivo', ''));
+                M.Lines.Add('SHA-256: ' + O.Get('hash', ''));
+              end;
+          end;
+        except on E: Exception do M.Lines.Add('Histórico inválido: ' + E.Message); end;
+        Data.Free;
+      end
+      else if T.HistoricoRetorno[I].SaidaArquivo <> '' then
+      begin
+        M.Lines.Add(T.HistoricoRetorno[I].SaidaArquivo);
+        M.Lines.Add('SHA-256: ' + T.HistoricoRetorno[I].SaidaHash);
+      end;
+      M.Lines.Add('');
+    end;
+    W.ShowModal;
+  finally W.Free; end;
 end;
 
 procedure TPLJanelaPrincipal.AoReceberRetornoP2(Sender: TObject);
