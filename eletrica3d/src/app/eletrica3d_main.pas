@@ -5,15 +5,17 @@ unit eletrica3d_main;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
+  Classes, SysUtils, StrUtils, fpjson, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ComCtrls, Grids, Dialogs, Menus,
   ea_geometria, ea_ancoras, ea_visual3d, ea_config_ui, ea_workflow,
-  ele_projeto;
+  ea_pacote, ele_projeto;
 
 type
   TELEMainForm = class(TForm)
   private
     FEle: TELEProject;
+    FTaskId, FExecutionId: string;
+    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FUnifilarBox: TPaintBox;
     FQuantGrid: TStringGrid;
@@ -67,8 +69,72 @@ begin
   FViewport.FitToMesh;
 
   TaskPkg := WFArg('--task-pkg');
-  if (TaskPkg <> '') and FileExists(TaskPkg) then
-    FStatusLabel.Caption := 'Tarefa recebida do Planejador: ' + ExtractFileName(TaskPkg);
+  if TaskPkg <> '' then
+    try ReceiveTask(TaskPkg);
+    except on E: Exception do ShowMessage('Tarefa rejeitada: ' + E.Message); end;
+end;
+
+procedure TELEMainForm.ReceiveTask(const FileName: string);
+var
+  Pkg: TEAPackageManifest;
+  P, Entry: TJSONObject;
+  Inputs: TJSONArray;
+  I: Integer;
+  InputPath, Hash, EleFile, MaqueteFile: string;
+  Temp, Previous: TELEProject;
+begin
+  EleFile := '';
+  MaqueteFile := '';
+  Pkg := TEAPackageManifest.Create;
+  try
+    Pkg.LoadFromFile(FileName);
+    if Pkg.PackageType <> EA_PKG_TAREFA then
+      raise Exception.Create('Pacote não é uma tarefa');
+    P := Pkg.Payload;
+    if P = nil then raise Exception.Create('Tarefa sem conteúdo');
+    if P.Get('aplicativo', '') <> 'Eletrica3D' then
+      raise Exception.Create('Tarefa destinada a outro aplicativo');
+    if Trim(P.Get('task_id', '')) = '' then
+      raise Exception.Create('Tarefa sem identificação');
+    Inputs := P.Get('entradas', TJSONArray(nil));
+    if Inputs <> nil then
+      for I := 0 to Inputs.Count - 1 do
+      begin
+        Entry := Inputs.Objects[I];
+        InputPath := Entry.Get('arquivo', '');
+        Hash := Entry.Get('hash', '');
+        if not FileExists(InputPath) then
+          raise Exception.Create('Insumo não encontrado: ' + InputPath);
+        if (Hash = '') or not SameText(EASHA256File(InputPath), Hash) then
+          raise Exception.Create('Integridade do insumo não confirmada: ' + InputPath);
+        if AnsiEndsText('.ele.json', InputPath) then
+        begin
+          if EleFile <> '' then raise Exception.Create('Mais de um projeto elétrico de entrada');
+          EleFile := InputPath;
+        end
+        else if AnsiEndsText('.maquete.pkg.json', InputPath) then
+        begin
+          if MaqueteFile <> '' then raise Exception.Create('Mais de uma maquete de entrada');
+          MaqueteFile := InputPath;
+        end;
+      end;
+    if (EleFile <> '') or (MaqueteFile <> '') then
+    begin
+      Temp := TELEProject.Create;
+      try
+        if EleFile <> '' then Temp.LoadElectricalFile(EleFile);
+        if MaqueteFile <> '' then Temp.ImportMaquetePackage(MaqueteFile, True);
+        Previous := FEle;
+        FEle := Temp;
+        Temp := Previous;
+        RefreshUI;
+        FViewport.FitToMesh;
+      finally Temp.Free; end;
+    end;
+    FTaskId := P.Get('task_id', '');
+    FExecutionId := P.Get('execution_id', '');
+    FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId;
+  finally Pkg.Free; end;
 end;
 
 destructor TELEMainForm.Destroy;
