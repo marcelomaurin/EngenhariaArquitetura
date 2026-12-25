@@ -1687,7 +1687,7 @@ begin
   B := TButton.Create(Self); B.Parent := Bar; B.SetBounds(600,4,220,32); B.Caption := 'Aplicar retorno ao planejamento'; B.OnClick := @ApplyTaskReturn;
   G := TMenuItem.Create(Menu); G.Caption := 'Gestão'; Menu.Items.Add(G);
   Entry('Planejador',@PlanningShow); Entry('Tarefas e usuários',@WorkflowShow);
-  Entry('Enviar tarefa selecionada ao CAD',@SendSelectedTask); Entry('Aplicar retorno ao planejamento',@ApplyTaskReturn);
+  Entry('Enviar tarefa ao aplicativo responsável',@SendSelectedTask); Entry('Aplicar retorno ao planejamento',@ApplyTaskReturn);
 end;
 
 function TPLJanelaPrincipal.PlanningAllowed: Boolean;
@@ -1833,6 +1833,7 @@ end;
 procedure TPLJanelaPrincipal.AoDespacharPacoteP2(Sender: TObject);
 var T: TPLTarefa; D: TSaveDialog;
 begin
+  if not PlanningAllowed then Exit;
   T := Selecionada;
   if T = nil then begin ShowMessage('Selecione uma tarefa.'); Exit; end;
   D := TSaveDialog.Create(Self);
@@ -1852,6 +1853,7 @@ end;
 procedure TPLJanelaPrincipal.AoReceberRetornoP2(Sender: TObject);
 var T: TPLTarefa; D: TOpenDialog;
 begin
+  if not PlanningAllowed then Exit;
   T := Selecionada;
   if T = nil then begin ShowMessage('Selecione uma tarefa.'); Exit; end;
   D := TOpenDialog.Create(Self);
