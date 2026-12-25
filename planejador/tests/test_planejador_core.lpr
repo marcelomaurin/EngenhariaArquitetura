@@ -217,7 +217,7 @@ begin
     finally Hold.Free; end;
     L.LoadFromFile(FileName); ConfereTexto(L.Text,Original,'falha preserva arquivo original');
     Q.Novo('Documento preservado',Date); Q.NovaTarefa('Tarefa preservada');
-    for CaseNo:=1 to 6 do begin
+    for CaseNo:=1 to 8 do begin
       O:=PLProjetoParaJSON(P);
       try
         case CaseNo of
@@ -227,6 +227,11 @@ begin
           4: O.Arrays['tarefas'].Objects[0].Arrays['depende_de'].Add(P[0].Id);
           5: O.Arrays['tarefas'].Objects[3].Arrays['depende_de'].Add(O.Arrays['tarefas'].Objects[3].Arrays['depende_de'].Items[0].Clone);
           6: begin O.Arrays['tarefas'].Objects[0].Delete('situacao'); O.Arrays['tarefas'].Objects[0].Add('situacao','desconhecida'); end;
+          7: begin O.Delete('schema_version'); O.Add('schema_version','1.999'); end;
+          8: begin
+            O.Arrays['tarefas'].Objects[3].Arrays['depende_de'].Objects[0].Delete('tipo');
+            O.Arrays['tarefas'].Objects[3].Arrays['depende_de'].Objects[0].Add('tipo','INVALIDO');
+          end;
         end;
         L.Text:=O.AsJSON; L.SaveToFile(FileName);
         Failed:=False; try PLCarregarProjeto(Q,FileName); except on E: Exception do Failed:=True; end;
