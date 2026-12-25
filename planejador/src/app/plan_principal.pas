@@ -1792,7 +1792,8 @@ begin
   if T.Aplicativo <> plaCAD2D then
   begin
     try
-      WFLaunch(ExePath, ['--task-pkg', TaskPkgPath]);
+      WFLaunch(ExePath, ['--task-pkg', TaskPkgPath, '--return-pkg',
+        ChangeFileExt(TaskPkgPath, '') + '.return.json']);
       Mensagem('Pacote de tarefa despachado para ' + PL_APLICATIVO_NOME[T.Aplicativo] + ': ' + ExtractFileName(TaskPkgPath));
     except on E: Exception do ShowMessage(E.Message); end;
     Exit;
