@@ -48,6 +48,7 @@ type
     procedure AoVincularObjetoP4(Sender: TObject);
     procedure AoDespacharPacoteP2(Sender: TObject);
     procedure AoReceberRetornoP2(Sender: TObject);
+    procedure AoVerificarRetornosP2(Sender: TObject);
     procedure LoadResponsaveis;
     procedure ResolveExecutors;
     procedure ApplyExecutor(T: TPLTarefa; const Display: string);
@@ -370,6 +371,7 @@ begin
   Add(Item, '-', nil);
   Add(Item, 'Despachar pacote de tarefa (.task.json)...', @AoDespacharPacoteP2);
   Add(Item, 'Receber retorno de tarefa (.return.json)...', @AoReceberRetornoP2);
+  Add(Item, 'Verificar retornos disponíveis...', @AoVerificarRetornosP2);
   Add(Item, 'Vincular Objeto e Textura (P4)...', @AoVincularObjetoP4);
   Item := TMenuItem.Create(M); Item.Caption := '&Exibir'; M.Items.Add(Item);
   Add(Item, '&Ampliar escala', @AoAmpliar, ShortCut(VK_ADD, [ssCtrl]));
@@ -1868,6 +1870,40 @@ begin
       Mensagem('Retorno processado para ' + T.Id);
     except on E: Exception do ShowMessage(E.Message); end;
   finally D.Free; end;
+end;
+
+procedure TPLJanelaPrincipal.AoVerificarRetornosP2(Sender: TObject);
+var
+  I, Found: Integer;
+  T: TPLTarefa;
+  ReturnPath: string;
+begin
+  if not PlanningAllowed then Exit;
+  if FArquivo = '' then
+  begin
+    ShowMessage('Salve o planejamento antes de verificar retornos.');
+    Exit;
+  end;
+  Found := 0;
+  for I := 0 to FDoc.Count - 1 do
+  begin
+    T := FDoc[I];
+    if T.ExecStatus <> 'em_execucao' then Continue;
+    ReturnPath := ChangeFileExt(FArquivo, '') + '.' + T.Id + '.task.return.json';
+    if not FileExists(ReturnPath) then Continue;
+    if MessageDlg('Retorno disponível', 'Importar retorno da tarefa ' + T.Nome + '?',
+      mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Continue;
+    try
+      PLProcessarRetornoTarefa(FDoc, T, ReturnPath);
+      Inc(Found);
+    except on E: Exception do ShowMessage(T.Id + ': ' + E.Message); end;
+  end;
+  if Found > 0 then
+  begin
+    MostrarTarefa;
+    Recalcular('');
+  end;
+  Mensagem(IntToStr(Found) + ' retorno(s) processado(s).');
 end;
 
 procedure TPLJanelaPrincipal.ApplyTaskReturn(Sender: TObject);
