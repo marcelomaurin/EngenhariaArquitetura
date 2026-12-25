@@ -138,6 +138,27 @@ var
   Resolved, HashVal: string;
   Status: string;
   ExecutionGuid: TGUID;
+  Pred: TPLTarefa;
+  H, J, Q: Integer;
+  Data: TJSONData;
+  Outputs: TJSONArray;
+  Output: TJSONObject;
+  procedure AddInherited(const APath, AHash, Origin: string);
+  var N: Integer; Obj: TJSONObject;
+  begin
+    if (APath = '') or (AHash = '') or not FileExists(APath) then
+      raise Exception.Create('Resultado predecessor indisponível: ' + APath);
+    if not SameText(EASHA256File(APath), AHash) then
+      raise Exception.Create('Resultado predecessor alterado: ' + APath);
+    for N := 0 to Entradas.Count - 1 do
+      if SameFileName(Entradas.Objects[N].Get('arquivo', ''), APath) then Exit;
+    Obj := TJSONObject.Create;
+    Entradas.Add(Obj);
+    Obj.Add('nome', ExtractFileName(APath));
+    Obj.Add('arquivo', APath);
+    Obj.Add('hash', AHash);
+    Obj.Add('tarefa_origem', Origin);
+  end;
 begin
   if (Doc = nil) or (T = nil) then raise Exception.Create('Tarefa inválida');
   Status := PLCalcularStatusExecucao(Doc, T);
@@ -170,6 +191,7 @@ begin
     Payload.Add('depende_de', Deps);
 
     Entradas := TJSONArray.Create;
+    Payload.Add('entradas', Entradas);
     for I := 0 to High(T.Alocacoes) do
     begin
       if T.Alocacoes[I].Direcao <> prdEntrada then Continue;
@@ -184,7 +206,33 @@ begin
       InObj.Add('hash', HashVal);
       Entradas.Add(InObj);
     end;
-    Payload.Add('entradas', Entradas);
+    for J := 0 to High(T.Predecessoras) do
+    begin
+      Q := Doc.IndiceDe(T.Predecessoras[J].Id);
+      if Q < 0 then Continue;
+      Pred := Doc[Q];
+      if Pred.Situacao <> plsConcluida then Continue;
+      H := High(Pred.HistoricoRetorno);
+      if H < 0 then Continue;
+      if Pred.HistoricoRetorno[H].Situacao <> 'concluida' then Continue;
+      if Pred.HistoricoRetorno[H].OutputsJSON <> '' then
+      begin
+        Data := GetJSON(Pred.HistoricoRetorno[H].OutputsJSON);
+        try
+          if not (Data is TJSONArray) then
+            raise Exception.Create('Histórico de resultados inválido: ' + Pred.Id);
+          Outputs := TJSONArray(Data);
+          for Q := 0 to Outputs.Count - 1 do
+          begin
+            Output := Outputs.Objects[Q];
+            AddInherited(Output.Get('arquivo', ''), Output.Get('hash', ''), Pred.Id);
+          end;
+        finally Data.Free; end;
+      end
+      else if Pred.HistoricoRetorno[H].SaidaArquivo <> '' then
+        AddInherited(Pred.HistoricoRetorno[H].SaidaArquivo,
+          Pred.HistoricoRetorno[H].SaidaHash, Pred.Id);
+    end;
 
     Params := TJSONObject.Create;
     Params.Add('projeto', Doc.Nome);
