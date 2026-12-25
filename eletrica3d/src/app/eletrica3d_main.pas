@@ -15,14 +15,14 @@ type
   private
     FEle: TELEProject;
     FTaskId, FExecutionId: string;
-    procedure ReturnTaskClick(Sender: TObject);
-    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FUnifilarBox: TPaintBox;
     FQuantGrid: TStringGrid;
     FCircuitList, FPointList: TListBox;
     FAlertsMemo: TMemo;
     FStatusLabel: TLabel;
+    procedure ReceiveTask(const FileName: string);
+    procedure ReturnTaskClick(Sender: TObject);
     procedure BuildMenus;
     procedure BuildUI;
     procedure RefreshUI;
