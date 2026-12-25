@@ -28,6 +28,7 @@ type
     FResourcesPanel: TPLRecursosPanel;
     FTodoPanel: TPLSprintPanel;
     FCostsPanel: TPLCustosPanel;
+    FMonitorRetornos: TTimer;
     procedure TodoTaskSelected(Sender: TObject);
     procedure AoVistaTODO(Sender: TObject);
     procedure AoVistaCustos(Sender: TObject);
@@ -52,7 +53,6 @@ type
     procedure AoVerificarRetornosP2(Sender: TObject);
     procedure AoAlternarMonitorRetornos(Sender: TObject);
     procedure AoMonitorRetornos(Sender: TObject);
-    FMonitorRetornos: TTimer;
     procedure LoadResponsaveis;
     procedure ResolveExecutors;
     procedure ApplyExecutor(T: TPLTarefa; const Display: string);
