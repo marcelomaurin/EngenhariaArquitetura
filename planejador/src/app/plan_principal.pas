@@ -1790,6 +1790,11 @@ begin
     Exit;
   end;
   TaskPkgPath := ChangeFileExt(FArquivo, '') + '.' + T.Id + '.task.json';
+  if FileExists(ChangeFileExt(TaskPkgPath, '') + '.return.json') then
+  begin
+    ShowMessage('Existe um retorno anterior neste caminho. Arquive-o antes de reenviar a tarefa.');
+    Exit;
+  end;
   try
     PLGerarPacoteTarefa(FDoc, FCrono, T, FArquivo, TaskPkgPath);
   except
