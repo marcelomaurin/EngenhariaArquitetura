@@ -144,6 +144,7 @@ begin
         L.Add('situacao', Tar.HistoricoRetorno[J].Situacao);
         L.Add('saida_arquivo', Tar.HistoricoRetorno[J].SaidaArquivo);
         L.Add('saida_hash', Tar.HistoricoRetorno[J].SaidaHash);
+        L.Add('return_hash', Tar.HistoricoRetorno[J].ReturnHash);
         L.Add('mensagem', Tar.HistoricoRetorno[J].Mensagem);
         RetJSON.Add(L);
       end;
@@ -259,6 +260,7 @@ begin
         Tar.HistoricoRetorno[J].Situacao := L.Get('situacao', '');
         Tar.HistoricoRetorno[J].SaidaArquivo := L.Get('saida_arquivo', '');
         Tar.HistoricoRetorno[J].SaidaHash := L.Get('saida_hash', '');
+        Tar.HistoricoRetorno[J].ReturnHash := L.Get('return_hash', '');
         Tar.HistoricoRetorno[J].Mensagem := L.Get('mensagem', '');
       end;
     end;
