@@ -14,6 +14,7 @@ type
   private
     FSim: TSIMProject;
     FTaskId, FExecutionId: string;
+    procedure ReturnTaskClick(Sender: TObject);
     procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FLegendBox: TPaintBox;
@@ -138,6 +139,7 @@ begin
   Add(TopMenu, 'Exportar Resultados para Elétrica 3D / Maquete (I-17)...', @ExportResClick);
   Add(TopMenu, 'Exportar Relatório CSV...', @ExportCSVClick);
   Add(TopMenu, 'Exportar Relatório HTML...', @ExportHTMLClick);
+  Add(TopMenu, 'Gerar retorno ao Planejador...', @ReturnTaskClick);
   TopMenu := TMenuItem.Create(M); TopMenu.Caption := '&Editar'; M.Items.Add(TopMenu);
   Add(TopMenu, 'Desfazer', @UndoClick);
   Add(TopMenu, 'Refazer', @RedoClick);
@@ -288,10 +290,74 @@ begin
     D.Filter := 'Modelo Elétrico (*.json)|*.json';
     if not D.Execute then Exit;
     FSim.ImportElectricalModel(D.FileName);
+    FTaskId := '';
+    FExecutionId := '';
     RefreshUI; FViewport.FitToMesh;
   except on E: Exception do MessageDlg('SimuEletrica', E.Message, mtError, [mbOK], 0);
   end;
   D.Free;
+end;
+
+procedure TSimEleMainForm.ReturnTaskClick(Sender: TObject);
+var
+  D: TSaveDialog;
+  Pkg: TEAPackageManifest;
+  P, Output: TJSONObject;
+  Outputs: TJSONArray;
+  ArtifactDir, ReturnPath: string;
+  G: TGUID;
+  procedure RegisterOutput(const APath: string);
+  var Hash: string;
+  begin
+    if not FileExists(APath) then raise Exception.Create('Resultado não encontrado: ' + APath);
+    Hash := EASHA256File(APath);
+    if Hash = '' then raise Exception.Create('Falha ao verificar: ' + APath);
+    Output := TJSONObject.Create;
+    Outputs.Add(Output);
+    Output.Add('arquivo', APath);
+    Output.Add('hash', Hash);
+  end;
+begin
+  if FTaskId = '' then begin ShowMessage('Nenhuma tarefa ativa.'); Exit; end;
+  D := TSaveDialog.Create(Self);
+  try
+    D.Filter := 'Retorno (*.return.json)|*.return.json';
+    D.FileName := WFArg('--return-pkg');
+    if D.FileName = '' then D.FileName := 'simueletrica.return.json';
+    D.Options := D.Options + [ofOverwritePrompt];
+    if not D.Execute then Exit;
+    if MessageDlg('Retorno', 'Executar o cenário atual e exportar resultados para revisão?', mtConfirmation,
+      [mbYes, mbNo], 0) <> mrYes then Exit;
+    RunSimClick(nil);
+    ReturnPath := ExpandFileName(D.FileName);
+    if CreateGUID(G) <> 0 then raise Exception.Create('Falha ao identificar resultados');
+    ArtifactDir := IncludeTrailingPathDelimiter(ExtractFilePath(ReturnPath)) +
+      'simueletrica-' + GUIDToString(G);
+    if not CreateDir(ArtifactDir) then raise Exception.Create('Falha ao criar pasta de resultados');
+    ArtifactDir := IncludeTrailingPathDelimiter(ArtifactDir);
+    Pkg := TEAPackageManifest.Create;
+    try
+      Pkg.PackageType := EA_PKG_RETORNO_TAREFA;
+      Pkg.PackageId := 'return-' + FTaskId;
+      Pkg.CreatedByApp := 'SimuEletrica';
+      P := TJSONObject.Create;
+      Pkg.Payload := P;
+      P.Add('task_id', FTaskId);
+      if FExecutionId <> '' then P.Add('execution_id', FExecutionId);
+      P.Add('situacao', 'em_revisao');
+      P.Add('mensagem', 'Resultados da simulação elétrica disponíveis para revisão.');
+      Outputs := TJSONArray.Create;
+      P.Add('saidas', Outputs);
+      FSim.ExportResultsPackage(ArtifactDir + 'resultado_simulacao.json');
+      RegisterOutput(ArtifactDir + 'resultado_simulacao.json');
+      FSim.ExportReportCSV(ArtifactDir + 'relatorio.csv');
+      RegisterOutput(ArtifactDir + 'relatorio.csv');
+      FSim.ExportReportHTML(ArtifactDir + 'relatorio.html');
+      RegisterOutput(ArtifactDir + 'relatorio.html');
+      Pkg.SaveToFile(ReturnPath);
+      FStatusLabel.Caption := 'Retorno gerado: ' + ReturnPath;
+    finally Pkg.Free; end;
+  finally D.Free; end;
 end;
 
 procedure TSimEleMainForm.ExportResClick(Sender: TObject);
