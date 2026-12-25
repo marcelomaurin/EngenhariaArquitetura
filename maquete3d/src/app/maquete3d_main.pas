@@ -106,13 +106,15 @@ var
   Pkg: TEAPackageManifest;
   P, Entry: TJSONObject;
   Inputs: TJSONArray;
-  I: Integer;
+  I, J: Integer;
+  Plans, FloorIds: TStringList;
   InputPath, Hash, NativeFile, PlanFile, DiffSum, FloorId, ElevText: string;
   ElevMM: Double;
   Temp, Previous: TMAQProject;
 begin
   NativeFile := '';
-  PlanFile := '';
+  Plans := TStringList.Create;
+  FloorIds := TStringList.Create;
   Pkg := TEAPackageManifest.Create;
   try
     Pkg.LoadFromFile(FileName);
@@ -145,12 +147,10 @@ begin
           AnsiEndsText('.eacad', InputPath) or AnsiEndsText('.dxf', InputPath) or
           AnsiEndsText('.dwg', InputPath) or AnsiEndsText('.ifc', InputPath) then
         begin
-          if PlanFile <> '' then
-            raise Exception.Create('Múltiplas plantas exigem definição manual dos pavimentos.');
-          PlanFile := InputPath;
+          Plans.Add(InputPath);
         end;
       end;
-    if (NativeFile <> '') and (PlanFile <> '') then
+    if (NativeFile <> '') and (Plans.Count > 0) then
       raise Exception.Create('Maquete e planta simultâneas exigem atualização manual.');
     if (NativeFile <> '') or (PlanFile <> '') then
     begin
@@ -159,12 +159,17 @@ begin
         if NativeFile <> '' then
           Temp.LoadMaqueteFile(NativeFile)
         else
+        for J := 0 to Plans.Count - 1 do
         begin
-          FloorId := 'terreo';
+          PlanFile := Plans[J];
+          if J = 0 then FloorId := 'terreo' else FloorId := 'piso' + IntToStr(J);
           ElevText := '0';
-          if not InputQuery('Pavimento da tarefa', 'Identificação do pavimento:', FloorId) then Exit;
+          if not InputQuery('Pavimento da tarefa', 'Identificação para ' + ExtractFileName(PlanFile) + ':', FloorId) then Exit;
           FloorId := Trim(FloorId);
           if FloorId = '' then raise Exception.Create('Informe o pavimento.');
+          if FloorIds.IndexOf(FloorId) >= 0 then
+            raise Exception.Create('Identificação de pavimento duplicada: ' + FloorId);
+          FloorIds.Add(FloorId);
           if not InputQuery('Pavimento da tarefa', 'Elevação em milímetros:', ElevText) then Exit;
           if not TryStrToFloat(ElevText, ElevMM) then
             raise Exception.Create('Elevação inválida.');
@@ -188,6 +193,8 @@ begin
     FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId + ' — ' + P.Get('nome', '');
   finally
     Pkg.Free;
+    FloorIds.Free;
+    Plans.Free;
   end;
 end;
 
