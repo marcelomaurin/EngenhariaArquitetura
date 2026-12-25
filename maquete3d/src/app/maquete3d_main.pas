@@ -107,7 +107,8 @@ var
   P, Entry: TJSONObject;
   Inputs: TJSONArray;
   I: Integer;
-  InputPath, Hash, NativeFile, PlanFile, DiffSum: string;
+  InputPath, Hash, NativeFile, PlanFile, DiffSum, FloorId, ElevText: string;
+  ElevMM: Double;
   Temp, Previous: TMAQProject;
 begin
   NativeFile := '';
@@ -157,10 +158,23 @@ begin
       try
         if NativeFile <> '' then
           Temp.LoadMaqueteFile(NativeFile)
-        else if AnsiEndsText('.ea2d.json', PlanFile) then
-          Temp.ImportArchitecture2D(PlanFile, 'terreo', 'terreo', 0, True, DiffSum)
         else
-          Temp.ImportCADOrBIMFloor(PlanFile, 'terreo', 'terreo', 0);
+        begin
+          FloorId := 'terreo';
+          ElevText := '0';
+          if not InputQuery('Pavimento da tarefa', 'Identificação do pavimento:', FloorId) then Exit;
+          FloorId := Trim(FloorId);
+          if FloorId = '' then raise Exception.Create('Informe o pavimento.');
+          if not InputQuery('Pavimento da tarefa', 'Elevação em milímetros:', ElevText) then Exit;
+          if not TryStrToFloat(ElevText, ElevMM) then
+            raise Exception.Create('Elevação inválida.');
+          if IsNan(ElevMM) or IsInfinite(ElevMM) then
+            raise Exception.Create('Elevação inválida.');
+          if AnsiEndsText('.ea2d.json', PlanFile) then
+            Temp.ImportArchitecture2D(PlanFile, FloorId, FloorId, ElevMM, True, DiffSum)
+          else
+            Temp.ImportCADOrBIMFloor(PlanFile, FloorId, FloorId, ElevMM);
+        end;
         Previous := FProj;
         FProj := Temp;
         Temp := Previous;
