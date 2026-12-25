@@ -278,6 +278,8 @@ begin
     Reg.SaidaArquivo := OutPath;
     Reg.SaidaHash := ActualHash;
     Reg.ReturnHash := ReturnHash;
+    Reg.OutputsJSON := '[]';
+    if Saidas <> nil then Reg.OutputsJSON := Saidas.AsJSON;
     Reg.Mensagem := Ret.Get('mensagem', '');
     J := Length(T.HistoricoRetorno);
     SetLength(T.HistoricoRetorno, J + 1);
