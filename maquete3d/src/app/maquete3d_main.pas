@@ -552,7 +552,8 @@ begin
     D.Filter := 'Retorno de tarefa (*.return.json)|*.return.json';
     D.DefaultExt := 'return.json';
     D.Options := D.Options + [ofOverwritePrompt];
-    D.FileName := 'maquete.return.json';
+    D.FileName := WFArg('--return-pkg');
+    if D.FileName = '' then D.FileName := 'maquete.return.json';
     if not D.Execute then begin D.Free; Exit; end;
     Artifact := ExpandFileName(FCurrentFile);
     if SameFileName(Artifact, ExpandFileName(D.FileName)) then
