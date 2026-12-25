@@ -17,8 +17,6 @@ type
     FProj: TMAQProject;
     FCurrentFile: string;
     FTaskId, FExecutionId: string;
-    procedure ReceiveTask(const FileName: string);
-    procedure ReturnTaskClick(Sender: TObject);
     FViewport: TEAViewport3D;
     FObjViewport: TEAViewport3D;
     FTexPreview: TPaintBox;
@@ -33,6 +31,8 @@ type
     FStatusLabel: TLabel;
     FPatCombo: TComboBox;
     FSeedSpin, FScaleXEdit, FScaleYEdit, FObjXEdit, FObjYEdit, FObjZEdit: TEdit;
+    procedure ReceiveTask(const FileName: string);
+    procedure ReturnTaskClick(Sender: TObject);
     procedure BuildUI;
     procedure BuildMenus;
     procedure RefreshLists;
