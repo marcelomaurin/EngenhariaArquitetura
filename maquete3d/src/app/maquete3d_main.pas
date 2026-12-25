@@ -107,10 +107,11 @@ var
   P, Entry: TJSONObject;
   Inputs: TJSONArray;
   I: Integer;
-  InputPath, Hash, NativeFile: string;
+  InputPath, Hash, NativeFile, PlanFile, DiffSum: string;
   Temp, Previous: TMAQProject;
 begin
   NativeFile := '';
+  PlanFile := '';
   Pkg := TEAPackageManifest.Create;
   try
     Pkg.LoadFromFile(FileName);
@@ -138,13 +139,28 @@ begin
           if NativeFile <> '' then
             raise Exception.Create('Mais de uma maquete de entrada: selecione uma no Planejador.');
           NativeFile := InputPath;
+        end
+        else if AnsiEndsText('.ea2d.json', InputPath) or
+          AnsiEndsText('.eacad', InputPath) or AnsiEndsText('.dxf', InputPath) or
+          AnsiEndsText('.dwg', InputPath) or AnsiEndsText('.ifc', InputPath) then
+        begin
+          if PlanFile <> '' then
+            raise Exception.Create('Múltiplas plantas exigem definição manual dos pavimentos.');
+          PlanFile := InputPath;
         end;
       end;
-    if NativeFile <> '' then
+    if (NativeFile <> '') and (PlanFile <> '') then
+      raise Exception.Create('Maquete e planta simultâneas exigem atualização manual.');
+    if (NativeFile <> '') or (PlanFile <> '') then
     begin
       Temp := TMAQProject.Create;
       try
-        Temp.LoadMaqueteFile(NativeFile);
+        if NativeFile <> '' then
+          Temp.LoadMaqueteFile(NativeFile)
+        else if AnsiEndsText('.ea2d.json', PlanFile) then
+          Temp.ImportArchitecture2D(PlanFile, 'terreo', 'terreo', 0, True, DiffSum)
+        else
+          Temp.ImportCADOrBIMFloor(PlanFile, 'terreo', 'terreo', 0);
         Previous := FProj;
         FProj := Temp;
         Temp := Previous;
