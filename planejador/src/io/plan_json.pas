@@ -117,6 +117,7 @@ begin
     end;
     T.Add('depende_de', Deps);
     if Tar.ExecStatus <> '' then T.Add('exec_status', Tar.ExecStatus);
+    if Tar.ExecutionId <> '' then T.Add('execution_id', Tar.ExecutionId);
     if Tar.EntradasHash <> '' then T.Add('entradas_hash', Tar.EntradasHash);
     if Tar.ObjetoId <> '' then T.Add('objeto_id', Tar.ObjetoId);
     if Length(Tar.Texturas) > 0 then
@@ -231,6 +232,7 @@ begin
     end;
     Tar.Notas := T.Get('notas', '');
     Tar.ExecStatus := T.Get('exec_status', '');
+    Tar.ExecutionId := T.Get('execution_id', '');
     Tar.EntradasHash := T.Get('entradas_hash', '');
     Tar.ObjetoId := T.Get('objeto_id', '');
     TexJSON := T.Get('texturas', TJSONArray(nil));
