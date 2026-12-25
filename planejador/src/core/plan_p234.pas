@@ -210,6 +210,7 @@ begin
     Pkg.Payload := Payload;
     Payload := nil;
     Pkg.SaveToFile(OutFile);
+    T.ExecutionId := Pkg.Revision;
     T.EntradasHash := PLCalcularHashEntradas(Doc, T, BaseFile);
     T.ExecStatus := 'em_execucao';
     Doc.MarcarModificado;
@@ -241,6 +242,8 @@ begin
     if Ret.Get('task_id', '') <> T.Id then
       raise Exception.CreateFmt('Retorno pertence à tarefa %s, esperado %s', [Ret.Get('task_id', ''), T.Id]);
 
+    if (T.ExecutionId <> '') and (Ret.Get('execution_id', '') <> T.ExecutionId) then
+      raise Exception.Create('Retorno pertence a outra execução da tarefa');
     Saidas := Ret.Get('saidas', TJSONArray(nil));
     OutPath := '';
     ActualHash := '';
