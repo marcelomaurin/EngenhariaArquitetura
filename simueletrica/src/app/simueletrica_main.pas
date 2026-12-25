@@ -5,14 +5,16 @@ unit simueletrica_main;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
+  Classes, SysUtils, StrUtils, fpjson, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ComCtrls, Grids, Dialogs, Menus,
-  ea_visual3d, ea_config_ui, ea_workflow, sim_eletrica;
+  ea_visual3d, ea_config_ui, ea_workflow, ea_pacote, sim_eletrica;
 
 type
   TSimEleMainForm = class(TForm)
   private
     FSim: TSIMProject;
+    FTaskId, FExecutionId: string;
+    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FLegendBox: TPaintBox;
     FGrid: TStringGrid;
@@ -59,8 +61,63 @@ begin
   FViewport.FitToMesh;
 
   TaskPkg := WFArg('--task-pkg');
-  if (TaskPkg <> '') and FileExists(TaskPkg) then
-    FStatusLabel.Caption := 'Tarefa recebida do Planejador: ' + ExtractFileName(TaskPkg);
+  if TaskPkg <> '' then
+    try ReceiveTask(TaskPkg);
+    except on E: Exception do ShowMessage('Tarefa rejeitada: ' + E.Message); end;
+end;
+
+procedure TSimEleMainForm.ReceiveTask(const FileName: string);
+var
+  Pkg: TEAPackageManifest;
+  P, Entry: TJSONObject;
+  Inputs: TJSONArray;
+  I: Integer;
+  InputPath, Hash, ModelFile: string;
+  Temp, Previous: TSIMProject;
+begin
+  ModelFile := '';
+  Pkg := TEAPackageManifest.Create;
+  try
+    Pkg.LoadFromFile(FileName);
+    if Pkg.PackageType <> EA_PKG_TAREFA then
+      raise Exception.Create('Pacote não é uma tarefa');
+    P := Pkg.Payload;
+    if P = nil then raise Exception.Create('Tarefa sem conteúdo');
+    if P.Get('aplicativo', '') <> 'SimuEletrica' then
+      raise Exception.Create('Tarefa destinada a outro aplicativo');
+    if Trim(P.Get('task_id', '')) = '' then
+      raise Exception.Create('Tarefa sem identificação');
+    Inputs := P.Get('entradas', TJSONArray(nil));
+    if Inputs <> nil then
+      for I := 0 to Inputs.Count - 1 do
+      begin
+        Entry := Inputs.Objects[I];
+        InputPath := Entry.Get('arquivo', '');
+        Hash := Entry.Get('hash', '');
+        if not FileExists(InputPath) then
+          raise Exception.Create('Insumo não encontrado: ' + InputPath);
+        if (Hash = '') or not SameText(EASHA256File(InputPath), Hash) then
+          raise Exception.Create('Integridade do insumo não confirmada: ' + InputPath);
+        if AnsiEndsText('.simele.json', InputPath) then
+        begin
+          if ModelFile <> '' then raise Exception.Create('Mais de um modelo elétrico de entrada');
+          ModelFile := InputPath;
+        end;
+      end;
+    if ModelFile = '' then raise Exception.Create('Tarefa sem modelo elétrico .simele.json');
+    Temp := TSIMProject.Create;
+    try
+      Temp.ImportElectricalModel(ModelFile);
+      Previous := FSim;
+      FSim := Temp;
+      Temp := Previous;
+      RefreshUI;
+      FViewport.FitToMesh;
+    finally Temp.Free; end;
+    FTaskId := P.Get('task_id', '');
+    FExecutionId := P.Get('execution_id', '');
+    FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId;
+  finally Pkg.Free; end;
 end;
 
 destructor TSimEleMainForm.Destroy;
