@@ -14,6 +14,7 @@ type
   private
     FTub: TTUBProject;
     FTaskId, FExecutionId: string;
+    procedure ReturnTaskClick(Sender: TObject);
     procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FGrid, FNodeGrid: TStringGrid;
@@ -146,6 +147,7 @@ begin
   Add(TopMenu, 'Importar Maquete 3D (somente leitura)...', @ImportMaqueteClick);
   Add(TopMenu, 'Abrir Projeto (.stubproj.json)...', @OpenTubClick);
   Add(TopMenu, 'Salvar Projeto...', @SaveTubClick);
+  Add(TopMenu, 'Gerar retorno ao Planejador...', @ReturnTaskClick);
   TopMenu := TMenuItem.Create(M); TopMenu.Caption := '&Editar'; M.Items.Add(TopMenu);
   Add(TopMenu, 'Desfazer', @UndoClick);
   Add(TopMenu, 'Refazer', @RedoClick);
@@ -311,6 +313,8 @@ begin
     D.Filter := 'SimuTubulações (*.stubproj.json)|*.stubproj.json';
     if not D.Execute then Exit;
     FTub.LoadTubProject(D.FileName);
+    FTaskId := '';
+    FExecutionId := '';
     RefreshUI; FViewport.FitToMesh;
   except on E: Exception do MessageDlg('SimuTubulações', E.Message, mtError, [mbOK], 0);
   end;
@@ -324,6 +328,72 @@ begin
   try
     D.Filter := 'SimuTubulações (*.stubproj.json)|*.stubproj.json'; D.FileName := 'redes.stubproj.json';
     if D.Execute then FTub.SaveTubProject(D.FileName);
+  finally D.Free; end;
+end;
+
+procedure TTubMainForm.ReturnTaskClick(Sender: TObject);
+var
+  D: TSaveDialog;
+  Pkg: TEAPackageManifest;
+  P, Output: TJSONObject;
+  Outputs: TJSONArray;
+  ArtifactDir, ReturnPath: string;
+  G: TGUID;
+  procedure RegisterOutput(const APath: string);
+  var Hash: string;
+  begin
+    if not FileExists(APath) then raise Exception.Create('Resultado não encontrado: ' + APath);
+    Hash := EASHA256File(APath);
+    if Hash = '' then raise Exception.Create('Falha ao verificar: ' + APath);
+    Output := TJSONObject.Create;
+    Outputs.Add(Output);
+    Output.Add('arquivo', APath);
+    Output.Add('hash', Hash);
+  end;
+begin
+  if FTaskId = '' then begin ShowMessage('Nenhuma tarefa ativa.'); Exit; end;
+  D := TSaveDialog.Create(Self);
+  try
+    D.Filter := 'Retorno (*.return.json)|*.return.json';
+    D.FileName := WFArg('--return-pkg');
+    if D.FileName = '' then D.FileName := 'tubulacoes.return.json';
+    D.Options := D.Options + [ofOverwritePrompt];
+    if not D.Execute then Exit;
+    if MessageDlg('Retorno', 'Executar solvers e exportar resultados para revisão?', mtConfirmation,
+      [mbYes, mbNo], 0) <> mrYes then Exit;
+    RunSolversClick(nil);
+    ReturnPath := ExpandFileName(D.FileName);
+    if CreateGUID(G) <> 0 then raise Exception.Create('Falha ao identificar resultados');
+    ArtifactDir := IncludeTrailingPathDelimiter(ExtractFilePath(ReturnPath)) +
+      'tubulacoes-' + GUIDToString(G);
+    if not CreateDir(ArtifactDir) then raise Exception.Create('Falha ao criar pasta de resultados');
+    ArtifactDir := IncludeTrailingPathDelimiter(ArtifactDir);
+    Pkg := TEAPackageManifest.Create;
+    try
+      Pkg.PackageType := EA_PKG_RETORNO_TAREFA;
+      Pkg.PackageId := 'return-' + FTaskId;
+      Pkg.CreatedByApp := 'SimuTubulacoes';
+      P := TJSONObject.Create;
+      Pkg.Payload := P;
+      P.Add('task_id', FTaskId);
+      if FExecutionId <> '' then P.Add('execution_id', FExecutionId);
+      P.Add('situacao', 'em_revisao');
+      P.Add('mensagem', 'Projeto e resultados de fluidos disponíveis para revisão.');
+      Outputs := TJSONArray.Create;
+      P.Add('saidas', Outputs);
+      FTub.SaveTubProject(ArtifactDir + 'redes.stubproj.json');
+      RegisterOutput(ArtifactDir + 'redes.stubproj.json');
+      FTub.ExportPipeNetworkPackage(ArtifactDir + 'rede.stubpkg.json');
+      RegisterOutput(ArtifactDir + 'rede.stubpkg.json');
+      FTub.ExportFluidResultsPackage(ArtifactDir + 'resultado_fluidos.json');
+      RegisterOutput(ArtifactDir + 'resultado_fluidos.json');
+      FTub.ExportReportCSV(ArtifactDir + 'relatorio.csv');
+      RegisterOutput(ArtifactDir + 'relatorio.csv');
+      FTub.ExportReportHTML(ArtifactDir + 'relatorio.html');
+      RegisterOutput(ArtifactDir + 'relatorio.html');
+      Pkg.SaveToFile(ReturnPath);
+      FStatusLabel.Caption := 'Retorno gerado: ' + ReturnPath;
+    finally Pkg.Free; end;
   finally D.Free; end;
 end;
 
