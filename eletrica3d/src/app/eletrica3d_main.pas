@@ -15,6 +15,7 @@ type
   private
     FEle: TELEProject;
     FTaskId, FExecutionId: string;
+    procedure ReturnTaskClick(Sender: TObject);
     procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FUnifilarBox: TPaintBox;
@@ -154,6 +155,7 @@ begin
   Add(TopMenu, 'Importar Maquete 3D (somente leitura)...', @ImportMaqueteClick);
   Add(TopMenu, 'Abrir Projeto Elétrico (.ele.json)...', @OpenEleClick);
   Add(TopMenu, 'Salvar Projeto Elétrico...', @SaveEleClick);
+  Add(TopMenu, 'Gerar retorno ao Planejador...', @ReturnTaskClick);
   TopMenu := TMenuItem.Create(M); TopMenu.Caption := '&Editar'; M.Items.Add(TopMenu);
   Add(TopMenu, 'Desfazer', @UndoClick);
   Add(TopMenu, 'Refazer', @RedoClick);
@@ -308,6 +310,71 @@ begin
     D.Filter := 'Projeto Elétrico (*.ele.json)|*.ele.json'; D.DefaultExt := 'ele.json'; D.FileName := 'projeto.ele.json';
     if not D.Execute then Exit;
     FEle.SaveElectricalFile(D.FileName);
+  finally D.Free; end;
+end;
+
+procedure TELEMainForm.ReturnTaskClick(Sender: TObject);
+var
+  D: TSaveDialog;
+  Pkg: TEAPackageManifest;
+  P, Output: TJSONObject;
+  Outputs: TJSONArray;
+  ArtifactDir, ReturnPath: string;
+  G: TGUID;
+  procedure RegisterOutput(const APath: string);
+  var Hash: string;
+  begin
+    if not FileExists(APath) then raise Exception.Create('Resultado não encontrado: ' + APath);
+    Hash := EASHA256File(APath);
+    if Hash = '' then raise Exception.Create('Falha ao verificar: ' + APath);
+    Output := TJSONObject.Create;
+    Outputs.Add(Output);
+    Output.Add('arquivo', APath);
+    Output.Add('hash', Hash);
+  end;
+begin
+  if FTaskId = '' then begin ShowMessage('Nenhuma tarefa ativa.'); Exit; end;
+  D := TSaveDialog.Create(Self);
+  try
+    D.Filter := 'Retorno (*.return.json)|*.return.json';
+    D.FileName := WFArg('--return-pkg');
+    if D.FileName = '' then D.FileName := 'eletrica.return.json';
+    D.Options := D.Options + [ofOverwritePrompt];
+    if not D.Execute then Exit;
+    if MessageDlg('Retorno', 'Exportar projeto e resultados para revisão?', mtConfirmation,
+      [mbYes, mbNo], 0) <> mrYes then Exit;
+    ReturnPath := ExpandFileName(D.FileName);
+    if CreateGUID(G) <> 0 then raise Exception.Create('Falha ao identificar resultados');
+    ArtifactDir := IncludeTrailingPathDelimiter(ExtractFilePath(ReturnPath)) +
+      'eletrica-' + GUIDToString(G);
+    if not CreateDir(ArtifactDir) then raise Exception.Create('Falha ao criar pasta de resultados');
+    ArtifactDir := IncludeTrailingPathDelimiter(ArtifactDir);
+    Pkg := TEAPackageManifest.Create;
+    try
+      Pkg.PackageType := EA_PKG_RETORNO_TAREFA;
+      Pkg.PackageId := 'return-' + FTaskId;
+      Pkg.CreatedByApp := 'Eletrica3D';
+      P := TJSONObject.Create;
+      Pkg.Payload := P;
+      P.Add('task_id', FTaskId);
+      if FExecutionId <> '' then P.Add('execution_id', FExecutionId);
+      P.Add('situacao', 'em_revisao');
+      P.Add('mensagem', 'Projeto elétrico e exportações disponíveis para revisão.');
+      Outputs := TJSONArray.Create;
+      P.Add('saidas', Outputs);
+      FEle.SaveElectricalFile(ArtifactDir + 'projeto.ele.json');
+      RegisterOutput(ArtifactDir + 'projeto.ele.json');
+      FEle.ExportElectricalLayer(ArtifactDir + 'camada.ele.layer.json');
+      RegisterOutput(ArtifactDir + 'camada.ele.layer.json');
+      FEle.ExportSimulationModel(ArtifactDir + 'modelo.simele.json');
+      RegisterOutput(ArtifactDir + 'modelo.simele.json');
+      FEle.ExportLightingState(ArtifactDir + 'estado.luz.json');
+      RegisterOutput(ArtifactDir + 'estado.luz.json');
+      FEle.ExportQuantitiesCSV(ArtifactDir + 'quantitativos.csv');
+      RegisterOutput(ArtifactDir + 'quantitativos.csv');
+      Pkg.SaveToFile(ReturnPath);
+      FStatusLabel.Caption := 'Retorno gerado: ' + ReturnPath;
+    finally Pkg.Free; end;
   finally D.Free; end;
 end;
 
