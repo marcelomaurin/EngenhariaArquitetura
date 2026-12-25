@@ -14,13 +14,13 @@ type
   private
     FTub: TTUBProject;
     FTaskId, FExecutionId: string;
-    procedure ReturnTaskClick(Sender: TObject);
-    procedure ReceiveTask(const FileName: string);
     FViewport: TEAViewport3D;
     FGrid, FNodeGrid: TStringGrid;
     FDomainList: TListBox;
     FAlertsMemo: TMemo;
     FStatusLabel: TLabel;
+    procedure ReceiveTask(const FileName: string);
+    procedure ReturnTaskClick(Sender: TObject);
     procedure BuildMenus;
     procedure BuildUI;
     procedure RefreshUI;
