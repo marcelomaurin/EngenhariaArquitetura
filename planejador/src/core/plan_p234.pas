@@ -137,6 +137,7 @@ var
   R: TPLRecurso;
   Resolved, HashVal: string;
   Status: string;
+  ExecutionGuid: TGUID;
 begin
   if (Doc = nil) or (T = nil) then raise Exception.Create('Tarefa inválida');
   Status := PLCalcularStatusExecucao(Doc, T);
@@ -148,10 +149,13 @@ begin
   try
     Pkg.PackageType := EA_PKG_TAREFA;
     Pkg.PackageId := 'task-' + T.Id;
-    Pkg.Revision := 'rev-' + FormatDateTime('yyyymmddhhnnss', Now);
+    if CreateGUID(ExecutionGuid) <> 0 then
+      raise Exception.Create('Não foi possível gerar identificador de execução');
+    Pkg.Revision := 'rev-' + GUIDToString(ExecutionGuid);
     Pkg.CreatedByApp := 'Planejador';
 
     Payload.Add('task_id', T.Id);
+    Payload.Add('execution_id', Pkg.Revision);
     Payload.Add('nome', T.Nome);
     Payload.Add('aplicativo', PL_APLICATIVO_CODIGO[T.Aplicativo]);
     Payload.Add('situacao', PL_SITUACAO_CODIGO[T.Situacao]);
