@@ -16,7 +16,7 @@ type
   private
     FProj: TMAQProject;
     FCurrentFile: string;
-    FTaskId: string;
+    FTaskId, FExecutionId: string;
     procedure ReceiveTask(const FileName: string);
     procedure ReturnTaskClick(Sender: TObject);
     FViewport: TEAViewport3D;
@@ -190,6 +190,7 @@ begin
       end;
     end;
     FTaskId := P.Get('task_id', '');
+    FExecutionId := P.Get('execution_id', '');
     FStatusLabel.Caption := 'Tarefa validada: ' + FTaskId + ' — ' + P.Get('nome', '');
   finally
     Pkg.Free;
@@ -568,6 +569,7 @@ begin
       P := TJSONObject.Create;
       Pkg.Payload := P;
       P.Add('task_id', FTaskId);
+      if FExecutionId <> '' then P.Add('execution_id', FExecutionId);
       P.Add('situacao', 'em_revisao');
       P.Add('mensagem', 'Maquete salva e enviada para revisão');
       Outputs := TJSONArray.Create;
